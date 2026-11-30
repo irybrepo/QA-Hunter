@@ -1,4 +1,4 @@
-# 🎯 QA Hunter
+# QA Hunter
 
 Automated job aggregator for **Remote Manual & Mobile QA** positions.  
 This tool collects listings from 10 job boards, removes duplicates, filters for relevant remote roles, automatically delivers new job alerts to Telegram every 30 minutes via GitHub Actions.
