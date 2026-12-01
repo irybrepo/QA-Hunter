@@ -13,7 +13,8 @@ from config import (
 
 REMOTE_POSITIVE_MARKERS = [
     "remote", "worldwide", "anywhere", "work from home",
-    "wfh", "distributed", "global", "ukraine", "emea", "europe"
+    "wfh", "distributed", "global", "ukraine", "emea", "europe",
+    "cet", "eet", "gmt"
 ]
 
 UA_REMOTE_MARKERS = [
@@ -22,11 +23,16 @@ UA_REMOTE_MARKERS = [
 ]
 
 NON_REMOTE_MARKERS = [
-    "hybrid", "on-site", "onsite", "in-office", "office-first",
+    "on-site", "onsite", "in-office", "office-first",
     "office based", "office-based", "office only", "office work",
-    "lviv only", "kyiv only", "warsaw", "moldova", "krakow", "wroclaw",
+    "lviv only", "kyiv only", "warsaw only", "krakow only", "wroclaw only",
     "в офісі", "в офисе", "робота в офісі", "работа в офисе",
-    "гібрид", "гибрид", "офісний формат", "офисный формат"
+    "офісний формат", "офисный формат"
+]
+
+STRICT_OFFICE_DESC_MARKERS = [
+    "office only", "in-office only", "тільки в офісі", "только в офисе",
+    "без можливості віддаленої роботи", "без возможности удаленной работы"
 ]
 
 
@@ -81,19 +87,20 @@ def _is_ua_remote_accessible(job):
     description = (job.get("description") or "").lower()
     header_text = f"{title_lower} {location}"
 
-    # 1. Strictly reject explicit office, hybrid, or non-UA city-locked roles for ALL sources
-    if any(marker in header_text for marker in NON_REMOTE_MARKERS):
+    # 1. Reject explicit office-only or city-locked roles unless remote is also explicitly stated
+    has_explicit_remote = any(rm in header_text for rm in UA_REMOTE_MARKERS)
+    if not has_explicit_remote and any(marker in header_text for marker in NON_REMOTE_MARKERS):
         return False
 
-    # 2. Specific handling for Ukrainian job boards (Djinni, DOU, Lobby X, Robota.ua, etc.)
+    # 2. Specific handling for Ukrainian job boards (Djinni, DOU, Lobby X, Robota.ua, Telegram)
     if source in UA_NATIVE_SOURCES:
         full_text = f"{header_text} {description}"
-        # Reject if description explicitly states office-only work without remote option
-        if any(marker in description for marker in ["office only", "in-office", "в офісі", "в офисе"]):
+        # Reject only if description explicitly enforces office-only without remote option
+        if any(marker in description for marker in STRICT_OFFICE_DESC_MARKERS):
             if not any(rm in full_text for rm in UA_REMOTE_MARKERS):
                 return False
-        # Require explicit remote marker in title, location, or description
-        return any(rm in full_text for rm in UA_REMOTE_MARKERS)
+        # Allow UA-native jobs by default unless blocked above (since RSS feeds often omit the 'remote' tag)
+        return True
 
     # 3. Require explicit remote/worldwide/regional indicator in title or location for international boards
     has_remote_marker = any(marker in header_text for marker in REMOTE_POSITIVE_MARKERS)
