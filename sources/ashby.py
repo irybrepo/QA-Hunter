@@ -1,11 +1,16 @@
 import requests
 from config import HEADERS
 
-# Companies actively hiring in Europe / Remote via AshbyHQ
 ASHBY_COMPANIES = [
     "linear", "notion", "vercel", "elevenlabs", "perplexity",
     "replit", "supabase", "posthog", "raycast", "deel",
-    "remote", "gitlab", "automattic", "sentry", "miro"
+    "remote", "automattic", "sentry", "miro", "ramp",
+    "vanta", "brex", "mercury", "rippling", "gusto",
+    "airtable", "figma", "canva", "duolingo", "grammarly",
+    "intercom", "zendesk", "hubspot", "webflow", "framer",
+    "loom", "calendly", "typeform", "clickup", "asana",
+    "monday", "smartsheet", "contentful", "sanity", "algolia",
+    "pinecone", "scale", "huggingface", "anthropic", "cohere"
 ]
 
 QA_KEYWORDS = ("qa", "quality", "sdet", "test", "automation", "qe", "aqa")
