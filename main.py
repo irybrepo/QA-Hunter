@@ -6,8 +6,11 @@ from sources.djinni import get_jobs as get_djinni_jobs
 from sources.dou import get_jobs as get_dou_jobs
 from sources.lobbyx import get_jobs as get_lobbyx_jobs
 from sources.robotaua import get_jobs as get_robotaua_jobs
+from sources.telegram_jobs import get_jobs as get_telegram_jobs
 from sources.justjoinit import get_jobs as get_justjoinit_jobs
 from sources.nofluffjobs import get_jobs as get_nofluffjobs_jobs
+from sources.devbg import get_jobs as get_devbg_jobs
+from sources.ashby import get_jobs as get_ashby_jobs
 from sources.remotive import get_jobs as get_remotive_jobs
 from sources.remoteok import get_jobs as get_remoteok_jobs
 from sources.jobicy import get_jobs as get_jobicy_jobs
@@ -38,8 +41,11 @@ def main():
         ("DOU", get_dou_jobs),
         ("Lobby X", get_lobbyx_jobs),
         ("Robota.ua", get_robotaua_jobs),
+        ("Telegram", get_telegram_jobs),
         ("Just Join IT", get_justjoinit_jobs),
         ("No Fluff Jobs", get_nofluffjobs_jobs),
+        ("Dev.bg", get_devbg_jobs),
+        ("AshbyHQ", get_ashby_jobs),
         ("Remotive", get_remotive_jobs),
         ("RemoteOK", get_remoteok_jobs),
         ("Jobicy", get_jobicy_jobs),
