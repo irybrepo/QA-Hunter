@@ -1,35 +1,33 @@
-import requests
+import cloudscraper
 from bs4 import BeautifulSoup
 from config import HEADERS
 
 
 def get_jobs():
-    """Fetch and normalize QA jobs from Dev.bg (Eastern Europe / Remote EET)."""
+    """Fetch and normalize QA jobs from Dev.bg."""
     url = "https://dev.bg"
-    response = requests.get(url, headers=HEADERS, timeout=15)
+    scraper = cloudscraper.create_scraper()
+    response = scraper.get(url, headers=HEADERS, timeout=15)
     response.raise_for_status()
 
     soup = BeautifulSoup(response.text, "html.parser")
     normalized_jobs = []
 
-    for card in soup.select("div.job-list-item"):
-        title_el = card.select_one("h6.job-title")
-        link_el = card.select_one("a.overlay-link")
-        company_el = card.select_one("span.company-name")
-        loc_el = card.select_one("span.badge")
-
-        if not title_el or not link_el:
+    for link_el in soup.select("a.overlay-link"):
+        card = link_el.parent
+        title_el = card.select_one("h6") or card.select_one(".job-title")
+        if not title_el:
             continue
 
         title = title_el.get_text(strip=True)
         link = link_el.get("href", "").strip()
+        company_el = card.select_one(".company-name")
         company = company_el.get_text(strip=True) if company_el else "Dev.bg Employer"
-        location = loc_el.get_text(" ", strip=True) if loc_el else "Europe / Remote"
 
         normalized_jobs.append({
             "title": title,
             "company_name": company,
-            "location": location,
+            "location": "Europe / Remote",
             "url": link,
             "date": "",
             "description": "",
