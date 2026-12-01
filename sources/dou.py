@@ -1,37 +1,37 @@
-import xml.etree.ElementTree as ET
-import requests
+import cloudscraper
+from bs4 import BeautifulSoup
 from config import HEADERS
 
 
 def get_jobs():
-    """Fetch and normalize QA jobs from DOU RSS feed."""
-    url = "https://dou.ua" + "/vacancies/feeds/?category=QA"
-    response = requests.get(url, headers=HEADERS, timeout=15)
+    """Fetch and normalize QA jobs from DOU vacancies page."""
+    url = "https://jobs.dou.ua/vacancies/?category=QA"
+    scraper = cloudscraper.create_scraper()
+    response = scraper.get(url, headers=HEADERS, timeout=15)
     response.raise_for_status()
 
-    root = ET.fromstring(response.content)
+    soup = BeautifulSoup(response.text, "html.parser")
     normalized_jobs = []
 
-    for item in root.findall("./channel/item"):
-        raw_title = item.findtext("title", default="").strip()
-        link = item.findtext("link", default="").strip()
-        pub_date = item.findtext("pubDate", default="").strip()
-        description = item.findtext("description", default="").strip()
+    for item in soup.select("li.l-vacancy"):
+        title_el = item.select_one("a.vt")
+        if not title_el:
+            continue
 
-        company = "DOU Employer"
-        title = raw_title
-        location = "Ukraine"
+        title = title_el.get_text(strip=True)
+        link = title_el.get("href", "").strip()
 
-        if " в " in raw_title:
-            parts = raw_title.rsplit(" в ", 1)
-            title = parts[0].strip()
-            company_and_loc = parts[1].strip()
-            if "," in company_and_loc:
-                comp_part, loc_part = company_and_loc.split(",", 1)
-                company = comp_part.strip()
-                location = loc_part.strip()
-            else:
-                company = company_and_loc
+        company_el = item.select_one("a.company")
+        company = company_el.get_text(strip=True) if company_el else "DOU Employer"
+
+        cities_el = item.select_one("span.cities")
+        location = cities_el.get_text(" ", strip=True) if cities_el else "Ukraine"
+
+        date_el = item.select_one("div.date")
+        pub_date = date_el.get_text(strip=True) if date_el else ""
+
+        desc_el = item.select_one("div.sh-info")
+        description = desc_el.get_text(" ", strip=True) if desc_el else ""
 
         normalized_jobs.append({
             "title": title,
