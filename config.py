@@ -29,7 +29,8 @@ BLOCKED_LOCATIONS = [
     "uk only", "united kingdom only", "canada only",
     "must reside in the philippines", "philippines only",
     "latam only", "latin america only", "brazil only", "india only",
-    "outside ukraine", "outside russia, belarus, and ukraine"
+    "outside ukraine", "outside russia, belarus, and ukraine",
+    "poland only", "only in poland", "residents of poland"
 ]
 
 # Keywords used to boost Mobile and Manual QA roles to the top
@@ -37,5 +38,5 @@ PRIORITY_KEYWORDS = [
     "mobile", "ios", "android", "manual"
 ]
 
-# Sources natively targeting the Ukrainian market (all remote roles allowed)
-UA_NATIVE_SOURCES = {"Djinni", "DOU"}
+# Sources natively targeting the Ukrainian market
+UA_NATIVE_SOURCES = {"Djinni", "DOU", "Lobby X", "Robota.ua"}
