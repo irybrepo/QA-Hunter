@@ -1,14 +1,12 @@
 # QA-Hunter
 
-[![Hunt Workflow](https://github.com)](https://github.com)
-
-Automated Python job aggregator and Telegram alert service for remote QA positions across 10 job boards, running via GitHub Actions.
+Automated Python job aggregator + Telegram alert service for QA positions across 16 job boards, running via GitHub Actions.
 
 **Live feed:** [@qahunterapi](https://t.me)
 
 ## Architecture & Pipeline
 
-- **Data Ingestion (`sources/`):** Scrapers for 10 platforms (Djinni, DOU, Lobby X, Remotive, RemoteOK, Jobicy, Arbeitnow, Himalayas, We Work Remotely, Working Nomads).
+- **Data Ingestion (`sources/`):** Scrapers for 16 platforms (Djinni, DOU, Lobby X, Remotive, RemoteOK, etc.).
 - **Filtering & Deduplication (`filters/`):** Cross-source deduplication and filtering for remote Manual, Mobile, and Web QA roles (14-day freshness).
 - **State & Delivery (`storage/`, `notifiers/`):** Tracks sent URLs in `storage/sent_jobs.json` and pushes alerts via Telegram Bot API.
 - **Scheduling (`.github/workflows/hunt.yml`):** Serverless cron execution every 30 minutes (`*/30 * * * *`).
