@@ -1,50 +1,63 @@
-import cloudscraper
-from bs4 import BeautifulSoup
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+import requests
+
+RSS_FEEDS = [
+    "https://weworkremotely.com",
+    "https://weworkremotely.com",
+    "https://weworkremotely.com",
+    "https://weworkremotely.com",
+    "https://weworkremotely.com",
+]
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+}
 
 
-def get_jobs():
-    url = "https://weworkremotely.com"
+def fetch_jobs() -> list[dict]:
     jobs = []
+    seen_urls = set()
 
-    scraper = cloudscraper.create_scraper(
-        browser={
-            "browser": "chrome",
-            "platform": "darwin",
-            "desktop": True,
-        }
-    )
+    for feed_url in RSS_FEEDS:
+        try:
+            resp = requests.get(feed_url, headers=HEADERS, timeout=20)
+            resp.raise_for_status()
+            root = ET.fromstring(resp.content)
 
-    response = scraper.get(url, timeout=15)
-    response.raise_for_status()
+            for item in root.findall("./channel/item"):
+                link = (item.findtext("link") or "").strip()
+                if not link or link in seen_urls:
+                    continue
+                seen_urls.add(link)
 
-    soup = BeautifulSoup(response.text, "html.parser")
+                raw_title = (item.findtext("title") or "").strip()
+                # В WWR заголовок обычно в формате "Company Name: Job Title"
+                if ":" in raw_title:
+                    company, title = [part.strip() for part in raw_title.split(":", 1)]
+                else:
+                    company, title = "We Work Remotely", raw_title
 
-    for link_tag in soup.select('a[href^="/remote-jobs/"]'):
-        href = link_tag.get("href", "")
-        if "/search" in href or href == "/remote-jobs/":
-            continue
+                pub_date_raw = item.findtext("pubDate")
+                published_at = datetime.now(timezone.utc).isoformat()
+                if pub_date_raw:
+                    try:
+                        published_at = parsedate_to_datetime(pub_date_raw).isoformat()
+                    except Exception:
+                        pass
 
-        title_el = link_tag.select_one("h3, .title, [class*='title']")
-        company_el = link_tag.select_one(".company, [class*='company']")
+                jobs.append({
+                    "title": title,
+                    "company": company,
+                    "url": link,
+                    "location": "Remote",
+                    "description": item.findtext("description") or "",
+                    "published_at": published_at,
+                    "source": "We Work Remotely",
+                })
+        except Exception as e:
+            print(f"[WARN] WWR feed error ({feed_url}): {e}")
 
-        title = title_el.get_text(strip=True) if title_el else link_tag.get_text(" ", strip=True)
-        company = company_el.get_text(strip=True) if company_el else "We Work Remotely Employer"
-
-        if not title or len(title) < 4:
-            continue
-
-        full_url = f"https://weworkremotely.com{href}"
-        jobs.append({
-            "title": title,
-            "company_name": company,
-            "location": "Remote",
-            "url": full_url,
-            "source": "We Work Remotely",
-            "posted_at": "",
-            "description": title,
-            "remote": True,
-        })
-
-    # Remove duplicates by URL
-    unique_jobs = list({job["url"]: job for job in jobs}.values())
-    return unique_jobs
+    return jobs
