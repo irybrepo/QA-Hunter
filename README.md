@@ -9,6 +9,16 @@ Automated Python job aggregator and Telegram alert service for remote QA positio
 - **Delivery (`storage/`, `notifiers/`):** Tracks sent offers in `storage/sent_jobs.json` and posts alerts via Telegram Bot API.
 - **Automation (`.github/workflows/hunt.yml`):** Cron execution every 2 hours (`0 */2 * * *`).
 
+```text
+QA-Hunter/
+├── .github/workflows/hunt.yml   # Cron workflow (every 2 hours)
+├── filters/                     # Deduplication and QA filters
+├── notifiers/                   # Telegram delivery
+├── sources/                     # 16 job board scrapers
+├── storage/sent_jobs.json       # History tracker
+└── config.py, main.py, requirements.txt
+```
+
 ## Quick Start
 
 ```bash
@@ -20,16 +30,6 @@ export TG_BOT_TOKEN="your_bot_token"
 export TG_CHAT_ID="@qahunterapi"
 
 python main.py
-```
-
-```text
-QA-Hunter/
-├── .github/workflows/hunt.yml   # Cron workflow (every 2 hours)
-├── filters/                     # Deduplication and QA filters
-├── notifiers/                   # Telegram delivery
-├── sources/                     # 16 job board scrapers
-├── storage/sent_jobs.json       # History tracker
-├── config.py, main.py, requirements.txt
 ```
 
 ## GitHub Actions Setup
