@@ -1,15 +1,13 @@
 # QA-Hunter
 
-Automated Python job aggregator + Telegram alert service for QA positions across 16 job boards, running via GitHub Actions.
-
-**Live feed:** [@qahunterapi](https://t.me)
+Automated Python job aggregator and Telegram alert service for remote QA positions across 16 platforms, powered by GitHub Actions. Live feed: [@qahunterapi](https://t.me).
 
 ## Architecture & Pipeline
 
-- **Data Ingestion (`sources/`):** Scrapers for 16 platforms (Djinni, DOU, Lobby X, Remotive, RemoteOK, etc.).
-- **Filtering & Deduplication (`filters/`):** Cross-source deduplication and filtering for remote Manual, Mobile, and Web QA roles (14-day freshness).
-- **State & Delivery (`storage/`, `notifiers/`):** Tracks sent URLs in `storage/sent_jobs.json` and pushes alerts via Telegram Bot API.
-- **Scheduling (`.github/workflows/hunt.yml`):** Serverless cron execution every 30 minutes (`*/30 * * * *`).
+- **Ingestion (`sources/`):** Modular scrapers parsing 16 remote and tech job boards (including Djinni, DOU, Lobby X, RemoteOK, Remotive, We Work Remotely, Himalayas, and others).
+- **Processing (`filters/`):** Cross-source deduplication and filtering for remote Manual, Mobile, and Web QA roles (14-day freshness).
+- **Delivery (`storage/`, `notifiers/`):** Tracks sent offers in `storage/sent_jobs.json` and posts alerts via Telegram Bot API.
+- **Automation (`.github/workflows/hunt.yml`):** Cron execution every 2 hours (`0 */2 * * *`).
 
 ## Quick Start
 
@@ -24,7 +22,16 @@ export TG_CHAT_ID="@qahunterapi"
 python main.py
 ```
 
+```text
+QA-Hunter/
+├── .github/workflows/hunt.yml   # Cron workflow (every 2 hours)
+├── filters/                     # Deduplication and QA filters
+├── notifiers/                   # Telegram delivery
+├── sources/                     # 16 job board scrapers
+├── storage/sent_jobs.json       # History tracker
+├── config.py, main.py, requirements.txt
+```
+
 ## GitHub Actions Setup
 
-1. Add `TG_BOT_TOKEN` and `TG_CHAT_ID` under **Settings → Secrets and variables → Actions**.
-2. Grant **Read and write** permissions under **Settings → Actions → General** for state commits.
+Configure `TG_BOT_TOKEN` and `TG_CHAT_ID` in **Settings → Secrets and variables → Actions**, and enable Read/Write workflow permissions under **Settings → Actions → General**.
