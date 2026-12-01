@@ -4,15 +4,18 @@ import requests
 API_URL = "https://nofluffjobs.com"
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ),
     "Accept": "application/json, text/plain, */*",
     "Content-Type": "application/json",
     "Origin": "https://nofluffjobs.com",
-    "Referer": "https://nofluffjobs.com",
+    "Referer": "https://nofluffjobs.com/",
 }
 
 
-def fetch_jobs() -> list[dict]:
+def get_jobs() -> list[dict]:
     payload = {
         "criteriaSearch": {
             "category": ["testing"],
@@ -24,7 +27,7 @@ def fetch_jobs() -> list[dict]:
 
     resp = requests.post(
         API_URL,
-        params={"salaryCurrency": "USD", "salaryPeriod": "month", "region": "pl"},
+        params={"salaryCurrency": "USD", "salaryPeriod": "month", "region": "ua"},
         json=payload,
         headers=HEADERS,
         timeout=20,
@@ -34,7 +37,7 @@ def fetch_jobs() -> list[dict]:
 
     jobs = []
     for item in data.get("postings", []):
-        slug = item.get("url")
+        slug = (item.get("url") or "").lstrip("/")
         if not slug:
             continue
 
@@ -50,13 +53,17 @@ def fetch_jobs() -> list[dict]:
         else:
             published_at = datetime.now(timezone.utc).isoformat()
 
+        tiles = item.get("tiles", {})
+        tile_values = tiles.get("values", []) if isinstance(tiles, dict) else []
+        tags = [t.get("value", "") if isinstance(t, dict) else str(t) for t in tile_values]
+
         jobs.append({
             "title": title,
-            "company": company,
+            "company_name": company,
             "url": f"https://nofluffjobs.com{slug}",
             "location": "Remote" if is_remote else "Poland / Hybrid",
-            "description": " ".join(item.get("tiles", {}).get("values", []) if isinstance(item.get("tiles"), dict) else []),
-            "published_at": published_at,
+            "description": " ".join(tags),
+            "date": published_at,
             "source": "No Fluff Jobs",
         })
 
