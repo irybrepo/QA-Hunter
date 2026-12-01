@@ -16,8 +16,17 @@ REMOTE_POSITIVE_MARKERS = [
     "wfh", "distributed", "global", "ukraine", "emea", "europe"
 ]
 
+UA_REMOTE_MARKERS = [
+    "remote", "віддалено", "дистанційно", "удаленно",
+    "віддалена робота", "удаленная работа", "work from home", "wfh"
+]
+
 NON_REMOTE_MARKERS = [
-    "hybrid", "on-site", "onsite", "in-office", "office-first", "office based"
+    "hybrid", "on-site", "onsite", "in-office", "office-first",
+    "office based", "office-based", "office only", "office work",
+    "lviv only", "kyiv only", "warsaw", "moldova", "krakow", "wroclaw",
+    "в офісі", "в офисе", "робота в офісі", "работа в офисе",
+    "гібрид", "гибрид", "офісний формат", "офисный формат"
 ]
 
 
@@ -67,24 +76,31 @@ def _is_qa_title(title_lower):
 
 def _is_ua_remote_accessible(job):
     source = job.get("source", "")
-    if source in UA_NATIVE_SOURCES:
-        return True
-
     title_lower = (job.get("title") or "").lower()
     location = (job.get("location") or job.get("candidate_required_location") or "").lower()
     description = (job.get("description") or "").lower()
     header_text = f"{title_lower} {location}"
 
-    # 1. Reject explicit office or hybrid roles
+    # 1. Strictly reject explicit office, hybrid, or non-UA city-locked roles for ALL sources
     if any(marker in header_text for marker in NON_REMOTE_MARKERS):
         return False
 
-    # 2. Require explicit remote/worldwide/regional indicator in title or location
+    # 2. Specific handling for Ukrainian job boards (Djinni, DOU, Lobby X, Robota.ua, etc.)
+    if source in UA_NATIVE_SOURCES:
+        full_text = f"{header_text} {description}"
+        # Reject if description explicitly states office-only work without remote option
+        if any(marker in description for marker in ["office only", "in-office", "в офісі", "в офисе"]):
+            if not any(rm in full_text for rm in UA_REMOTE_MARKERS):
+                return False
+        # Require explicit remote marker in title, location, or description
+        return any(rm in full_text for rm in UA_REMOTE_MARKERS)
+
+    # 3. Require explicit remote/worldwide/regional indicator in title or location for international boards
     has_remote_marker = any(marker in header_text for marker in REMOTE_POSITIVE_MARKERS)
     if not has_remote_marker:
         return False
 
-    # 3. Check strict country/region blocks
+    # 4. Check strict country/region blocks
     broad_positive = any(m in location for m in ["ukraine", "worldwide", "anywhere", "emea", "europe", "global"])
     combined_text = f"{location} {description}"
 
