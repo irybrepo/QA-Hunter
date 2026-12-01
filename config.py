@@ -39,4 +39,4 @@ PRIORITY_KEYWORDS = [
 ]
 
 # Sources natively targeting the Ukrainian market
-UA_NATIVE_SOURCES = {"Djinni", "DOU", "Lobby X", "Robota.ua"}
+UA_NATIVE_SOURCES = {"Djinni", "DOU", "Lobby X", "Robota.ua", "Telegram"}
