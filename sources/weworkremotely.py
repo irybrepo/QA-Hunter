@@ -12,12 +12,15 @@ RSS_FEEDS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ),
     "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
 }
 
 
-def fetch_jobs() -> list[dict]:
+def get_jobs() -> list[dict]:
     jobs = []
     seen_urls = set()
 
@@ -34,11 +37,13 @@ def fetch_jobs() -> list[dict]:
                 seen_urls.add(link)
 
                 raw_title = (item.findtext("title") or "").strip()
-                # В WWR заголовок обычно в формате "Company Name: Job Title"
                 if ":" in raw_title:
                     company, title = [part.strip() for part in raw_title.split(":", 1)]
                 else:
                     company, title = "We Work Remotely", raw_title
+
+                region = (item.findtext("region") or "").strip()
+                location = f"Remote ({region})" if region else "Remote"
 
                 pub_date_raw = item.findtext("pubDate")
                 published_at = datetime.now(timezone.utc).isoformat()
@@ -50,11 +55,11 @@ def fetch_jobs() -> list[dict]:
 
                 jobs.append({
                     "title": title,
-                    "company": company,
+                    "company_name": company,
                     "url": link,
-                    "location": "Remote",
+                    "location": location,
                     "description": item.findtext("description") or "",
-                    "published_at": published_at,
+                    "date": published_at,
                     "source": "We Work Remotely",
                 })
         except Exception as e:
