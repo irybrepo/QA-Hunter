@@ -2,16 +2,18 @@ import requests
 from bs4 import BeautifulSoup
 from config import HEADERS
 
-# List of public QA and IT job channels on Telegram
 CHANNELS = [
-    "qa_jobs_ua",
+    "qa_jobs",
     "for_qa",
-    "qajobs",
-    "remote_ua_jobs",
-    "djinni_jobs_qa"
+    "qajobs_ua",
+    "it_jobs_ua",
+    "remote_jobs_ua",
+    "jinni_jobs",
+    "work_ua_it",
+    "qa_ukraine"
 ]
 
-QA_KEYWORDS = ("qa", "quality assurance", "sdet", "automation", "aqa", "тестувальник", "тестировщик")
+QA_KEYWORDS = ("qa", "quality assurance", "manual", "tester", "тестувальник", "тестировщик")
 
 
 def get_jobs():
@@ -30,8 +32,7 @@ def get_jobs():
         soup = BeautifulSoup(response.text, "html.parser")
         messages = soup.select("div.tgme_widget_message_wrap")
 
-        # Process the last 20 messages from each channel
-        for msg in messages[-20:]:
+        for msg in messages[-30:]:
             text_el = msg.select_one("div.tgme_widget_message_text")
             link_el = msg.select_one("a.tgme_widget_message_date")
             time_el = msg.select_one("time")
@@ -42,13 +43,11 @@ def get_jobs():
             full_text = text_el.get_text("\n", strip=True)
             lower_text = full_text.lower()
 
-            # Filter only posts related to QA vacancies
             if not any(kw in lower_text for kw in QA_KEYWORDS):
                 continue
 
-            # Use the first non-empty line as the job title
             lines = [line.strip() for line in full_text.split("\n") if line.strip()]
-            title = lines[:100] if lines else "QA Vacancy (Telegram)"
+            title = lines[0][:100] if lines else "QA Vacancy (Telegram)"
             post_url = link_el.get("href", "")
             pub_date = time_el.get("datetime", "") if time_el else ""
 
