@@ -1,4 +1,5 @@
 import os
+import sys
 import warnings
 warnings.filterwarnings("ignore", message="urllib3 v2 only supports OpenSSL")
 
@@ -11,6 +12,7 @@ from sources.justjoinit import get_jobs as get_justjoinit_jobs
 from sources.nofluffjobs import get_jobs as get_nofluffjobs_jobs
 from sources.devbg import get_jobs as get_devbg_jobs
 from sources.ashby import get_jobs as get_ashby_jobs
+from sources.greenhouse import get_jobs as get_greenhouse_jobs
 from sources.remotive import get_jobs as get_remotive_jobs
 from sources.remoteok import get_jobs as get_remoteok_jobs
 from sources.jobicy import get_jobs as get_jobicy_jobs
@@ -36,6 +38,8 @@ def fetch_safely(source_name, fetch_func):
 
 
 def main():
+    dry_run = "--dry-run" in sys.argv
+
     sources = [
         ("Djinni", get_djinni_jobs),
         ("DOU", get_dou_jobs),
@@ -46,6 +50,7 @@ def main():
         ("No Fluff Jobs", get_nofluffjobs_jobs),
         ("Dev.bg", get_devbg_jobs),
         ("AshbyHQ", get_ashby_jobs),
+        ("Greenhouse", get_greenhouse_jobs),
         ("Remotive", get_remotive_jobs),
         ("RemoteOK", get_remoteok_jobs),
         ("Jobicy", get_jobicy_jobs),
@@ -65,6 +70,13 @@ def main():
     print("-" * 60)
     print(f"Total unique jobs fetched: {len(unique_jobs)}")
     print(f"Relevant Manual QA jobs (<= 14 days, UA-friendly): {len(qa_jobs)}")
+
+    if dry_run:
+        print("[DRY-RUN] Skipping Telegram notification and history save.")
+        for job in qa_jobs:
+            if job.get("source") == "Greenhouse":
+                print(f"  -> [Greenhouse] {job.get('title')} @ {job.get('company_name')} ({job.get('location')}) | {job.get('url')}")
+        return
 
     bot_token = os.getenv("TG_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TG_CHAT_ID", "").strip()
