@@ -1,11 +1,11 @@
 import re
 import json
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://happymonday.ua"
-SEARCH_URL = "https://happymonday.ua/jobs-search/category=qa;location=remote"
+SEARCH_URL = "https://happymonday.ua"
 
 HEADERS = {
     "User-Agent": (
@@ -17,21 +17,23 @@ HEADERS = {
 }
 
 
-def _parse_days_old(text):
+def _parse_relative_date_iso(text):
+    now = datetime.now(timezone.utc)
     if not text:
-        return 99
+        return None
 
     lower_text = text.lower().strip()
     if any(k in lower_text for k in ["годин", "хвилин", "щойно", "сьогодні", "hour", "minute", "today"]):
-        return 0
+        return now.isoformat()
     if any(k in lower_text for k in ["вчора", "yesterday"]):
-        return 1
+        return (now - timedelta(days=1)).isoformat()
 
     match = re.search(r"(\d+)\s*(дн|день|days?)", lower_text)
     if match:
-        return int(match.group(1))
+        days = int(match.group(1))
+        return (now - timedelta(days=days)).isoformat()
 
-    return 99
+    return None
 
 
 def _extract_location(card_text):
@@ -68,15 +70,8 @@ def get_jobs():
                 title = item.get("title", "").strip()
                 org = item.get("hiringOrganization", {})
                 company = org.get("name", "Unknown").strip() if isinstance(org, dict) else "Unknown"
-
-                days_old = 99
                 date_posted = item.get("datePosted")
-                if date_posted:
-                    try:
-                        posted_dt = datetime.fromisoformat(date_posted[:10])
-                        days_old = max(0, (datetime.now() - posted_dt).days)
-                    except ValueError:
-                        pass
+                description = BeautifulSoup(item.get("description", ""), "html.parser").get_text(" ", strip=True)
 
                 jobs.append({
                     "source": "Happy Monday",
@@ -84,7 +79,8 @@ def get_jobs():
                     "company_name": company,
                     "location": "Ukraine / Remote",
                     "url": url,
-                    "days_old": days_old,
+                    "date": date_posted,
+                    "description": description,
                 })
         except (json.JSONDecodeError, TypeError):
             continue
@@ -102,7 +98,6 @@ def get_jobs():
         if full_url in seen_urls:
             continue
 
-        # Walk up to find the card container
         card = link.find_parent(["article", "div", "li"])
         if not card:
             continue
@@ -117,13 +112,12 @@ def get_jobs():
         if not title or len(title) < 3 or title.lower() in {"податися", "детальніше"}:
             continue
 
-        # Extract company name (usually follows title or sits in a company link/logo alt)
         company_name = "Unknown"
         img = card.find("img", alt=True)
         if img and img["alt"].strip():
             company_name = re.sub(r"\s*logo\s*$", "", img["alt"], flags=re.IGNORECASE).strip()
 
-        days_old = _parse_days_old(card_text)
+        date_iso = _parse_relative_date_iso(card_text)
         location = _extract_location(card_text)
 
         seen_urls.add(full_url)
@@ -133,7 +127,8 @@ def get_jobs():
             "company_name": company_name,
             "location": location,
             "url": full_url,
-            "days_old": days_old,
+            "date": date_iso,
+            "description": card_text,
         })
 
     return jobs
