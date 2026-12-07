@@ -7,6 +7,7 @@ from sources.djinni import get_jobs as get_djinni_jobs
 from sources.dou import get_jobs as get_dou_jobs
 from sources.lobbyx import get_jobs as get_lobbyx_jobs
 from sources.robotaua import get_jobs as get_robotaua_jobs
+from sources.happymonday import get_jobs as get_happymonday_jobs
 from sources.telegram_jobs import get_jobs as get_telegram_jobs
 from sources.justjoinit import get_jobs as get_justjoinit_jobs
 from sources.nofluffjobs import get_jobs as get_nofluffjobs_jobs
@@ -45,6 +46,7 @@ def main():
         ("DOU", get_dou_jobs),
         ("Lobby X", get_lobbyx_jobs),
         ("Robota.ua", get_robotaua_jobs),
+        ("Happy Monday", get_happymonday_jobs),
         ("Telegram", get_telegram_jobs),
         ("Just Join IT", get_justjoinit_jobs),
         ("No Fluff Jobs", get_nofluffjobs_jobs),
@@ -74,8 +76,8 @@ def main():
     if dry_run:
         print("[DRY-RUN] Skipping Telegram notification and history save.")
         for job in qa_jobs:
-            if job.get("source") == "Greenhouse":
-                print(f"  -> [Greenhouse] {job.get('title')} @ {job.get('company_name')} ({job.get('location')}) | {job.get('url')}")
+            if job.get("source") == "Happy Monday":
+                print(f"  -> [Happy Monday] {job.get('title')} @ {job.get('company_name')} ({job.get('location')}) | {job.get('url')}")
         return
 
     bot_token = os.getenv("TG_BOT_TOKEN", "").strip()
