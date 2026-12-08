@@ -1,6 +1,6 @@
 # QA-Hunter
 
-Automated Python job aggregator and Telegram alert service for remote QA positions across 16 platforms, powered by GitHub Actions. Live feed: [@qahunterapi](https://t.me).
+Automated Python job aggregator and Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions. Live feed: [@qahunterapi](https://t.me).
 
 ## Architecture & Pipeline
 
