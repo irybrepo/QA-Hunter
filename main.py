@@ -1,8 +1,12 @@
 import os
 import sys
+import time
 import warnings
+from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError
+
 warnings.filterwarnings("ignore", message="urllib3 v2 only supports OpenSSL")
 
+from config import MAX_WORKERS, FETCH_TIMEOUT_SECONDS
 from sources.djinni import get_jobs as get_djinni_jobs
 from sources.dou import get_jobs as get_dou_jobs
 from sources.lobbyx import get_jobs as get_lobbyx_jobs
@@ -29,13 +33,45 @@ from notifiers.telegram import notify_new_jobs
 
 
 def fetch_safely(source_name, fetch_func):
+    start_time = time.perf_counter()
     try:
         jobs = fetch_func()
-        print(f"[OK] {source_name}: {len(jobs)} jobs")
-        return jobs
+        elapsed = time.perf_counter() - start_time
+        print(f"[OK] {source_name}: {len(jobs)} jobs ({elapsed:.2f}s)")
+        return source_name, jobs
     except Exception as e:
-        print(f"[ERROR] {source_name}: {e}")
-        return []
+        elapsed = time.perf_counter() - start_time
+        print(f"[ERROR] {source_name} ({elapsed:.2f}s): {e}")
+        return source_name, []
+
+
+def fetch_all_concurrently(sources):
+    all_jobs = []
+    start_total = time.perf_counter()
+
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        future_to_source = {
+            executor.submit(fetch_safely, name, func): name
+            for name, func in sources
+        }
+
+        try:
+            for future in as_completed(future_to_source, timeout=FETCH_TIMEOUT_SECONDS):
+                source_name = future_to_source[future]
+                try:
+                    _, jobs = future.result()
+                    all_jobs.extend(jobs)
+                except Exception as e:
+                    print(f"[ERROR] Unhandled future error in {source_name}: {e}")
+        except TimeoutError:
+            unfinished = [
+                name for future, name in future_to_source.items() if not future.done()
+            ]
+            print(f"[TIMEOUT] Global fetch timeout reached. Unfinished sources: {', '.join(unfinished)}")
+
+    total_elapsed = time.perf_counter() - start_total
+    print(f"[INFO] Completed parallel fetching across {len(sources)} sources in {total_elapsed:.2f}s")
+    return all_jobs
 
 
 def main():
@@ -62,9 +98,7 @@ def main():
         ("Working Nomads", get_workingnomads_jobs),
     ]
 
-    all_jobs = []
-    for name, func in sources:
-        all_jobs += fetch_safely(name, func)
+    all_jobs = fetch_all_concurrently(sources)
 
     unique_jobs = remove_duplicates(all_jobs)
     qa_jobs = filter_qa_jobs(unique_jobs)

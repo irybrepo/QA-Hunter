@@ -40,3 +40,8 @@ PRIORITY_KEYWORDS = [
 
 # Sources natively targeting the Ukrainian market
 UA_NATIVE_SOURCES = {"Djinni", "DOU", "Lobby X", "Robota.ua", "Happy Monday", "Telegram"}
+
+# Concurrency settings for parallel source fetching
+MAX_WORKERS = 8
+FETCH_TIMEOUT_SECONDS = 60
+
