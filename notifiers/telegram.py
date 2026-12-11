@@ -2,15 +2,16 @@ import html
 import re
 import time
 import requests
+from config import UA_NATIVE_SOURCES
 
 
-UA_SOURCES = {"djinni", "dou", "lobby x", "lobbyx"}
+UA_SOURCE_KEYS = {s.strip().lower() for s in UA_NATIVE_SOURCES}
 
 
 def format_job_message(job):
     source = (job.get("source") or "Unknown").strip()
     source_key = source.lower()
-    is_ua = source_key in UA_SOURCES
+    is_ua = source_key in UA_SOURCE_KEYS
 
     title = html.escape(job.get("title") or "QA Engineer")
     company = html.escape(job.get("company_name") or "Unknown Company")
