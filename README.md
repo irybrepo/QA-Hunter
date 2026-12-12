@@ -1,16 +1,17 @@
 # QA-Hunter
 
-<img align="left" width="160" height="155" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/cfb6d2e3-5cea-480b-aeec-82dc35ba3f6e" /><br/>
+<img align="left" width="150" height="150" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/cfb6d2e3-5cea-480b-aeec-82dc35ba3f6e" />
 
-Automated Python job aggregator  
+**Automated Python job aggregator**  
 Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions.  
-Telegram: [@qahunterapi](https://t.me/qahunterapi)
+
+**Telegram:** [@qahunterapi](https://t.me/qahunterapi)
 
 <br clear="left"/>
 
 ## How it works
 
-1. **Ingestion (`sources/`):** Modular scrapers parsing 18 remote and tech job boards (including Djinni, DOU, Lobby X and others)
+1. **Ingestion (`sources/`):** Modular scrapers parsing 18 remote and tech job boards (including Djinni, DOU, Lobby X, and others)
 2. **Processing (`filters/`):** Cross-source deduplication and filtering for remote Manual, Mobile, and Web QA roles (14-day freshness)
 3. **Delivery (`storage/`, `notifiers/`):** Tracks sent offers in `storage/sent_jobs.json` and posts alerts via Telegram Bot API
 4. **Automation (`.github/workflows/hunt.yml`):** Cron execution every 2 hours for actual positions
