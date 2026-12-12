@@ -1,21 +1,24 @@
 from datetime import datetime, timezone
+from typing import Dict, List
 import requests
 
-API_URL = "https://nofluffjobs.com"
+BASE_HOST = "https://nofluffjobs.com"
+API_PATH = "/api/search/posting"
+API_URL = BASE_HOST + API_PATH
 
 HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
     ),
     "Accept": "application/json, text/plain, */*",
     "Content-Type": "application/json",
-    "Origin": "https://nofluffjobs.com",
-    "Referer": "https://nofluffjobs.com/",
+    "Origin": BASE_HOST,
+    "Referer": f"{BASE_HOST}/pl/testing",
 }
 
 
-def get_jobs() -> list[dict]:
+def get_jobs() -> List[Dict]:
     payload = {
         "criteriaSearch": {
             "category": ["testing"],
@@ -27,7 +30,12 @@ def get_jobs() -> list[dict]:
 
     resp = requests.post(
         API_URL,
-        params={"salaryCurrency": "USD", "salaryPeriod": "month", "region": "ua"},
+        params={
+            "salaryCurrency": "USD",
+            "salaryPeriod": "month",
+            "region": "pl",
+            "language": "en-GB",
+        },
         json=payload,
         headers=HEADERS,
         timeout=20,
@@ -57,10 +65,16 @@ def get_jobs() -> list[dict]:
         tile_values = tiles.get("values", []) if isinstance(tiles, dict) else []
         tags = [t.get("value", "") if isinstance(t, dict) else str(t) for t in tile_values]
 
+        job_url = (
+            f"{BASE_HOST}/{slug}"
+            if slug.startswith("pl/")
+            else f"{BASE_HOST}/pl/job/{slug}"
+        )
+
         jobs.append({
             "title": title,
             "company_name": company,
-            "url": f"https://nofluffjobs.com{slug}",
+            "url": job_url,
             "location": "Remote" if is_remote else "Poland / Hybrid",
             "description": " ".join(tags),
             "date": published_at,
