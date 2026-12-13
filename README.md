@@ -1,32 +1,23 @@
 # QA-Hunter
 
-<img align="left" width="150" height="150" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/cfb6d2e3-5cea-480b-aeec-82dc35ba3f6e" />
+<img align="left" width="137" height="130" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/cd6d450c-8016-4d17-b936-1994e4a41d81" />
 
-**Automated Python job aggregator**  
-Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions.  
+**Automated QA job aggregator**  
+Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions.
 
-**Telegram:** [@qahunterapi](https://t.me/qahunterapi)
+**Telegram:** [@qahunterapi](https://t.me)  
+**Status:** Active development - see [Issues](../../issues) for known bugs.
 
 <br clear="left"/>
 
-## How it works
+## Pipeline
 
-1. **Ingestion (`sources/`):** Modular scrapers parsing 18 remote and tech job boards (including Djinni, DOU, Lobby X, and others)
-2. **Processing (`filters/`):** Cross-source deduplication and filtering for remote Manual, Mobile, and Web QA roles (14-day freshness)
-3. **Delivery (`storage/`, `notifiers/`):** Tracks sent offers in `storage/sent_jobs.json` and posts alerts via Telegram Bot API
-4. **Automation (`.github/workflows/hunt.yml`):** Cron execution every 2 hours for actual positions
-
-## Architecture
-
-```text
-QA-Hunter/
-├── .github/workflows/hunt.yml   # Cron workflow (every 2 hours)
-├── filters/                     # Deduplication and QA filters
-├── notifiers/                   # Telegram delivery
-├── sources/                     # 18 job board scrapers
-├── storage/sent_jobs.json       # History tracker
-└── config.py, main.py, requirements.txt
-```
+| Stage | Module | Action |
+| :--- | :--- | :--- |
+| **Collect** | sources/ | Parse 18 platforms (Djinni, DOU, Lobby X, etc.) |
+| **Filter** | filters/ | Remove duplicates and keep Manual, Mobile, Web QA roles (≤14 days) |
+| **Deliver** | notifiers/, storage/ | Send new offers via Telegram API and log sent IDs |
+| **Automate** | .github/workflows/hunt.yml | Run automatically every 2 hours |
 
 ## Quick Start
 
@@ -37,10 +28,10 @@ pip install -r requirements.txt
 
 export TG_BOT_TOKEN="your_bot_token"
 export TG_CHAT_ID="@qahunterapi"
-
 python main.py
 ```
 
-## GitHub Actions Setup
+## GitHub Actions
 
-Configure `TG_BOT_TOKEN` and `TG_CHAT_ID` in **Settings → Secrets and variables → Actions**, and enable Read/Write workflow permissions under **Settings → Actions → General**.
+1. Add `TG_BOT_TOKEN` and `TG_CHAT_ID` in **Settings > Secrets and variables > Actions**.
+2. Enable **Read and write permissions** in **Settings > Actions > General**.
