@@ -22,7 +22,7 @@ Telegram alert service for remote QA positions across 18 platforms, powered by G
 ## Quick Start
 
 ```bash
-git clone https://github.com
+git clone https://github.com/irybrepo/qa-hunter
 cd QA-Hunter
 pip install -r requirements.txt
 
