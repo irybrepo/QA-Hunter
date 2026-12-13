@@ -6,7 +6,10 @@ from bs4 import BeautifulSoup
 from config import HEADERS
 
 BASE_URL = "https://happymonday.ua"
-SEARCH_URL = "https://happymonday.ua"
+SEARCH_URLS = [
+    "https://happymonday.ua/jobs-search/qa-manual",
+    "https://happymonday.ua/jobs-search/qa-automation",
+]
 
 
 def _parse_relative_date_iso(text):
@@ -30,8 +33,9 @@ def _parse_relative_date_iso(text):
 
 def _extract_location(card_text):
     loc_match = re.search(
-        r"Віддалений\s+([A-Za-zА-Яа-яІіЇїЄєҐґ\s\-]+?\(([A-Za-zА-Яа-яІіЇїЄєҐґ]+)\))",
+        r"(?:Віддалений|Віддалено|Remote)\s+([A-Za-zА-Яа-яІіЇїЄєҐґ\s,\-]+?\(([A-Za-zА-Яа-яІіЇїЄєҐґ]+)\))",
         card_text,
+        flags=re.IGNORECASE,
     )
     if loc_match:
         full_loc = loc_match.group(1).strip()
@@ -42,16 +46,9 @@ def _extract_location(card_text):
     return "Ukraine / Remote"
 
 
-def get_jobs():
-    request_headers = dict(HEADERS)
-    request_headers["Accept-Language"] = "uk-UA,uk;q=0.9,en-US;q=0.8,en;q=0.7"
-
-    response = requests.get(SEARCH_URL, headers=request_headers, timeout=20)
-    response.raise_for_status()
-    soup = BeautifulSoup(response.text, "html.parser")
-
-    jobs = []
-    seen_urls = set()
+def _parse_page(html_text, seen_urls):
+    soup = BeautifulSoup(html_text, "html.parser")
+    page_jobs = []
 
     # Strategy 1: Parse JSON-LD structured data if available
     for script in soup.find_all("script", type="application/ld+json"):
@@ -72,7 +69,7 @@ def get_jobs():
                 date_posted = item.get("datePosted")
                 description = BeautifulSoup(item.get("description", ""), "html.parser").get_text(" ", strip=True)
 
-                jobs.append({
+                page_jobs.append({
                     "source": "Happy Monday",
                     "title": title,
                     "company_name": company,
@@ -84,8 +81,8 @@ def get_jobs():
         except (json.JSONDecodeError, TypeError):
             continue
 
-    if jobs:
-        return jobs
+    if page_jobs:
+        return page_jobs
 
     # Strategy 2: Parse HTML job cards
     for link in soup.find_all("a", href=True):
@@ -97,12 +94,16 @@ def get_jobs():
         if full_url in seen_urls:
             continue
 
-        card = link.find_parent(["article", "div", "li"])
+        card = link.find_parent(["article", "li", "div"])
+        # Walk up if immediate div is just an inner wrapper around the link
+        while card and card.name == "div" and len(card.get_text(strip=True)) < 30 and card.parent:
+            card = card.parent
+
         if not card:
             continue
 
         card_text = " ".join(card.get_text(" ", strip=True).split())
-        if "Віддалений" not in card_text and "Remote" not in card_text:
+        if not any(kw in card_text.lower() for kw in ["віддалений", "віддалено", "remote"]):
             continue
 
         location = _extract_location(card_text)
@@ -112,18 +113,18 @@ def get_jobs():
         heading = card.find(["h2", "h3", "h4"])
         title = heading.get_text(strip=True) if heading else link.get_text(strip=True)
 
-        if not title or len(title) < 3 or title.lower() in {"податися", "детальніше"}:
+        if not title or len(title) < 3 or title.lower() in {"податися", "детальніше", "apply"}:
             continue
 
         company_name = "Unknown"
         img = card.find("img", alt=True)
         if img and img["alt"].strip():
-            company_name = re.sub(r"\s*logo\s*$", "", img["alt"], flags=re.IGNORECASE).strip()
+            company_name = re.sub(r"\s*(logo|логотип)\s*$", "", img["alt"], flags=re.IGNORECASE).strip()
 
         date_iso = _parse_relative_date_iso(card_text)
 
         seen_urls.add(full_url)
-        jobs.append({
+        page_jobs.append({
             "source": "Happy Monday",
             "title": title,
             "company_name": company_name,
@@ -133,7 +134,22 @@ def get_jobs():
             "description": card_text,
         })
 
-    return jobs
+    return page_jobs
+
+
+def get_jobs():
+    request_headers = dict(HEADERS)
+    request_headers["Accept-Language"] = "uk-UA,uk;q=0.9,en-US;q=0.8,en;q=0.7"
+
+    all_jobs = []
+    seen_urls = set()
+
+    for search_url in SEARCH_URLS:
+        response = requests.get(search_url, headers=request_headers, timeout=20)
+        response.raise_for_status()
+        all_jobs.extend(_parse_page(response.text, seen_urls))
+
+    return all_jobs
 
 
 if __name__ == "__main__":
@@ -141,4 +157,3 @@ if __name__ == "__main__":
     print(f"Fetched {len(fetched)} jobs from Happy Monday")
     for j in fetched:
         print(j)
-
