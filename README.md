@@ -1,11 +1,11 @@
 # QA-Hunter
 
-<img align="left" width="137" height="130" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/cd6d450c-8016-4d17-b936-1994e4a41d81" />
+<img align="left" width="136" height="132" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/cd6d450c-8016-4d17-b936-1994e4a41d81" />
 
 **Automated QA job aggregator**  
 Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions.
 
-**Telegram:** [@qahunterapi](https://t.me)  
+**Telegram:** [@qahunterapi](https://t.me/qahunterapi)  
 **Status:** Active development - see [Issues](../../issues) for known bugs.
 
 <br clear="left"/>
