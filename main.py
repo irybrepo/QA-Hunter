@@ -24,7 +24,7 @@ from sources.workingnomads import get_jobs as get_workingnomads_jobs
 
 from filters.qa_filter import filter_qa_jobs
 from filters.deduplicate import remove_duplicates
-from storage.history import load_sent_urls, save_sent_urls
+from storage.history import load_sent_jobs, save_sent_jobs
 from notifiers.telegram import notify_new_jobs
 
 
@@ -83,9 +83,9 @@ def main():
     bot_token = os.getenv("TG_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TG_CHAT_ID", "").strip()
 
-    sent_urls = load_sent_urls()
-    updated_urls = notify_new_jobs(qa_jobs, bot_token, chat_id, sent_urls)
-    save_sent_urls(updated_urls)
+    sent_history = load_sent_jobs()
+    updated_history = notify_new_jobs(qa_jobs, bot_token, chat_id, sent_history)
+    save_sent_jobs(updated_history)
 
 
 if __name__ == "__main__":
