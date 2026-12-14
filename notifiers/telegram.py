@@ -3,6 +3,7 @@ import re
 import time
 import requests
 from config import UA_NATIVE_SOURCES
+from storage.history import generate_job_hash
 
 
 UA_SOURCE_KEYS = {s.strip().lower() for s in UA_NATIVE_SOURCES}
@@ -41,18 +42,28 @@ def format_job_message(job):
     return "\n".join(lines)
 
 
-def notify_new_jobs(jobs, bot_token, chat_id, sent_urls):
-    known_urls = set(sent_urls or [])
+def notify_new_jobs(jobs, bot_token, chat_id, sent_history):
+    history = dict(sent_history or {})
     new_jobs = []
+    seen_in_batch = set()
 
     for job in jobs:
         url = (job.get("url") or "").strip()
-        if url and url not in known_urls:
-            new_jobs.append(job)
+        if not url:
+            continue
+
+        job_hash = generate_job_hash(job.get("company_name"), job.get("title"))
+
+        # Skip if already present by new 12-char hash, legacy URL, or current run
+        if job_hash in history or url in history or job_hash in seen_in_batch:
+            continue
+
+        seen_in_batch.add(job_hash)
+        new_jobs.append((job, job_hash))
 
     if not new_jobs:
         print("[INFO] No new jobs to send to Telegram.")
-        return list(known_urls)
+        return history
 
     raw_token = "".join((bot_token or "").split())
     match = re.search(r"(\d+:[A-Za-z0-9_-]+)", raw_token)
@@ -61,14 +72,13 @@ def notify_new_jobs(jobs, bot_token, chat_id, sent_urls):
 
     if not clean_token or not clean_chat_id:
         print("[WARN] TG_BOT_TOKEN or TG_CHAT_ID is missing. Skipping Telegram notifications.")
-        return list(known_urls)
+        return history
 
     host = "https://api." + "telegram.org"
     api_url = f"{host}/bot{clean_token}/sendMessage"
     sent_count = 0
 
-    for job in new_jobs:
-        url = (job.get("url") or "").strip()
+    for job, job_hash in new_jobs:
         text = format_job_message(job)
         payload = {
             "chat_id": clean_chat_id,
@@ -80,7 +90,7 @@ def notify_new_jobs(jobs, bot_token, chat_id, sent_urls):
         try:
             response = requests.post(api_url, json=payload, timeout=15)
             if response.status_code == 200:
-                known_urls.add(url)
+                history[job_hash] = int(time.time())
                 sent_count += 1
             else:
                 print(f"[ERROR] Telegram API ({response.status_code}): {response.text}")
@@ -90,4 +100,4 @@ def notify_new_jobs(jobs, bot_token, chat_id, sent_urls):
         time.sleep(1.5)
 
     print(f"[OK] Sent {sent_count}/{len(new_jobs)} new jobs to Telegram.")
-    return list(known_urls)
+    return history
