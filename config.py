@@ -18,7 +18,10 @@ QA_KEYWORDS = [
 EXCLUDE_TITLE_KEYWORDS = [
     "automation", "sdet", "aqa", "test automation",
     "qa automation", "automation engineer", "performance engineer",
-    "load testing", "security engineer", "penetration"
+    "load testing", "security engineer", "penetration",
+    "nurse", "rn", "medicare", "medical", "clinical",
+    "healthcare", "hospital", "pharmacy", "pharmaceutical",
+    "manufacturing", "warehouse", "food safety", "call center"
 ]
 
 # Strict geo-restrictions blocking candidates from Ukraine

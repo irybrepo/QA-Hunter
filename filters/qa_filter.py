@@ -72,11 +72,13 @@ def _parse_date(date_val):
 
 
 def _is_qa_title(title_lower):
-    if any(bad in title_lower for bad in EXCLUDE_TITLE_KEYWORDS):
-        return False
+    for bad in EXCLUDE_TITLE_KEYWORDS:
+        pattern = r"\b" + re.escape(bad.lower()) + r"\b"
+        if re.search(pattern, title_lower):
+            return False
 
     for kw in QA_KEYWORDS:
-        pattern = r"\b" + re.escape(kw) + r"\b"
+        pattern = r"\b" + re.escape(kw.lower()) + r"\b"
         if re.search(pattern, title_lower):
             return True
     return False
