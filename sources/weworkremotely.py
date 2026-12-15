@@ -3,17 +3,22 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import requests
 
-RSS_FEEDS = [
-    "https://weworkremotely.com",
-    "https://weworkremotely.com",
-    "https://weworkremotely.com",
-    "https://weworkremotely.com",
-    "https://weworkremotely.com",
+BASE = "https://weworkremotely.com" + "/categories/"
+SLUGS = [
+    "remote-full-stack-programming-jobs.rss",
+    "remote-front-end-programming-jobs.rss",
+    "remote-back-end-programming-jobs.rss",
+    "remote-devops-sysadmin-jobs.rss",
+    "remote-product-jobs.rss",
+    "remote-customer-support-jobs.rss",
+    "remote-design-jobs.rss",
+    "all-other-remote-jobs.rss",
 ]
+RSS_FEEDS = [BASE + slug for slug in SLUGS]
 
 HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
     ),
     "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
@@ -28,6 +33,12 @@ def get_jobs() -> list[dict]:
         try:
             resp = requests.get(feed_url, headers=HEADERS, timeout=20)
             resp.raise_for_status()
+
+            content_type = resp.headers.get("Content-Type", "")
+            if "html" in content_type.lower():
+                print(f"[WARN] WWR returned HTML instead of XML for {feed_url}")
+                continue
+
             root = ET.fromstring(resp.content)
 
             for item in root.findall("./channel/item"):
