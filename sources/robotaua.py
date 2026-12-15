@@ -2,6 +2,36 @@ from curl_cffi import requests
 from config import HEADERS
 
 
+REMOTE_KEYWORDS = (
+    "remote", "віддален", "дистанційн", "удаленн", "work from home", "wfh"
+)
+
+
+def _is_remote_item(item):
+    """Verify whether a Robota.ua vacancy JSON item explicitly indicates remote work."""
+    if item.get("isRemote") is True or item.get("remote") is True:
+        return True
+
+    schedules = item.get("schedules") or []
+    for sched in schedules:
+        if isinstance(sched, dict):
+            sched_id = str(sched.get("id", ""))
+            sched_name = str(sched.get("name", "")).lower()
+            if sched_id == "3" or any(kw in sched_name for kw in REMOTE_KEYWORDS):
+                return True
+        elif str(sched) == "3" or any(kw in str(sched).lower() for kw in REMOTE_KEYWORDS):
+            return True
+
+    badges = item.get("badges") or []
+    for badge in badges:
+        badge_text = str(badge.get("name") if isinstance(badge, dict) else badge).lower()
+        if any(kw in badge_text for kw in REMOTE_KEYWORDS):
+            return True
+
+    title_and_desc = f"{item.get('name', '')} {item.get('shortDescription', '')}".lower()
+    return any(kw in title_and_desc for kw in REMOTE_KEYWORDS)
+
+
 def get_jobs():
     """Fetch and normalize remote QA jobs from Robota.ua API."""
     base_api = "https://api." + "robota.ua"
@@ -9,7 +39,7 @@ def get_jobs():
 
     payload = {
         "keyWords": "QA",
-        "scheduleIds": ["3"],  # Remote work schedule on Robota.ua
+        "scheduleIds": ["3"],
         "count": 100,
         "page": 0
     }
@@ -41,6 +71,9 @@ def get_jobs():
         if not vac_id:
             continue
 
+        if not _is_remote_item(item):
+            continue
+
         title = (item.get("name") or "").strip()
         company = (item.get("companyName") or "Robota.ua Employer").strip()
         city = (item.get("cityName") or "Ukraine").strip()
@@ -51,10 +84,10 @@ def get_jobs():
         normalized_jobs.append({
             "title": title,
             "company_name": company,
-            "location": f"{city}, Remote",
+            "location": f"{city} (Remote)",
             "url": f"{web_base}/company{company_id}/vacancy{vac_id}",
             "date": pub_date,
-            "description": f"Remote QA vacancy. {short_desc}",
+            "description": short_desc,
             "source": "Robota.ua"
         })
 

@@ -35,6 +35,8 @@ STRICT_OFFICE_DESC_MARKERS = [
     "без можливості віддаленої роботи", "без возможности удаленной работы"
 ]
 
+STRICT_REMOTE_REQUIRED_SOURCES = {"Robota.ua"}
+
 
 def _parse_date(date_val):
     if not date_val:
@@ -86,28 +88,29 @@ def _is_ua_remote_accessible(job):
     location = (job.get("location") or job.get("candidate_required_location") or "").lower()
     description = (job.get("description") or "").lower()
     header_text = f"{title_lower} {location}"
+    full_text = f"{header_text} {description}"
 
-    # 1. Reject explicit office-only or city-locked roles unless remote is also explicitly stated
+    # 1. Always reject strict office-only markers in description or header
+    if any(marker in full_text for marker in STRICT_OFFICE_DESC_MARKERS):
+        return False
+
+    # 2. Reject explicit office-only or city-locked roles unless remote is also explicitly stated
     has_explicit_remote = any(rm in header_text for rm in UA_REMOTE_MARKERS)
     if not has_explicit_remote and any(marker in header_text for marker in NON_REMOTE_MARKERS):
         return False
 
-    # 2. Specific handling for Ukrainian job boards (Djinni, DOU, Lobby X, Robota.ua, Telegram)
+    # 3. Specific handling for Ukrainian job boards
     if source in UA_NATIVE_SOURCES:
-        full_text = f"{header_text} {description}"
-        # Reject only if description explicitly enforces office-only without remote option
-        if any(marker in description for marker in STRICT_OFFICE_DESC_MARKERS):
-            if not any(rm in full_text for rm in UA_REMOTE_MARKERS):
-                return False
-        # Allow UA-native jobs by default unless blocked above (since RSS feeds often omit the 'remote' tag)
+        if source in STRICT_REMOTE_REQUIRED_SOURCES:
+            return any(rm in full_text for rm in UA_REMOTE_MARKERS)
         return True
 
-    # 3. Require explicit remote/worldwide/regional indicator in title or location for international boards
+    # 4. Require explicit remote/worldwide/regional indicator in title or location for international boards
     has_remote_marker = any(marker in header_text for marker in REMOTE_POSITIVE_MARKERS)
     if not has_remote_marker:
         return False
 
-    # 4. Check strict country/region blocks
+    # 5. Check strict country/region blocks
     broad_positive = any(m in location for m in ["ukraine", "worldwide", "anywhere", "emea", "europe", "global"])
     combined_text = f"{location} {description}"
 
