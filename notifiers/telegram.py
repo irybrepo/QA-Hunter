@@ -18,9 +18,6 @@ def format_job_message(job):
     company = html.escape(job.get("company_name") or "Unknown Company")
     url = (job.get("url") or "").strip()
 
-    days = job.get("days_old")
-    age_str = f"{days}d ago" if days is not None and days != 99 else "Recent"
-
     if is_ua:
         badge = "🇺🇦 <b>UA REMOTE</b>"
         default_loc = "Ukraine / Remote"
@@ -33,10 +30,17 @@ def format_job_message(job):
     location = html.escape(job.get("location") or default_loc)
     priority_tag = "🔥 " if job.get("is_priority") else ""
 
+    meta_parts = [f"{loc_icon} {location}"]
+    days = job.get("days_old")
+    if days is not None and days != 99:
+        meta_parts.append(f"🕒 {days}d ago")
+    meta_parts.append(f"📌 {html.escape(source)}")
+    meta_line = " • ".join(meta_parts)
+
     lines = [
         f"{badge} | {priority_tag}<b>{title}</b>",
         f"🏢 {company}",
-        f"{loc_icon} {location} • 🕒 {age_str} • 📌 {html.escape(source)}",
+        meta_line,
         f"🔗 {html.escape(url)}",
     ]
     return "\n".join(lines)

@@ -35,7 +35,12 @@ STRICT_OFFICE_DESC_MARKERS = [
     "без можливості віддаленої роботи", "без возможности удаленной работы"
 ]
 
-STRICT_REMOTE_REQUIRED_SOURCES = {"Robota.ua"}
+HARDWARE_EXCLUDE_KEYWORDS = [
+    "embedded", "firmware", "rf test", "rf engineer", "hardware",
+    "fpga", "silicon", "pcb", "uav", "drone", "fpv", "avionics", "hil"
+]
+
+STRICT_REMOTE_REQUIRED_SOURCES = {"Robota.ua", "DOU"}
 
 
 def _parse_date(date_val):
@@ -72,7 +77,8 @@ def _parse_date(date_val):
 
 
 def _is_qa_title(title_lower):
-    for bad in EXCLUDE_TITLE_KEYWORDS:
+    all_excluded = list(EXCLUDE_TITLE_KEYWORDS) + HARDWARE_EXCLUDE_KEYWORDS
+    for bad in all_excluded:
         pattern = r"\b" + re.escape(bad.lower()) + r"\b"
         if re.search(pattern, title_lower):
             return False

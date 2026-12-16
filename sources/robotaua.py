@@ -1,5 +1,4 @@
 from curl_cffi import requests
-from config import HEADERS
 
 
 REMOTE_KEYWORDS = (
@@ -34,6 +33,7 @@ def _is_remote_item(item):
 
 def get_jobs():
     """Fetch and normalize remote QA jobs from Robota.ua API."""
+    web_base = "https://" + "robota.ua"
     base_api = "https://api." + "robota.ua"
     url = f"{base_api}/vacancy/search"
 
@@ -43,28 +43,28 @@ def get_jobs():
         "count": 100,
         "page": 0
     }
-    headers = {
-        **HEADERS,
+    api_headers = {
         "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "uk-UA,uk;q=0.9,en-US;q=0.8,en;q=0.7",
         "Content-Type": "application/json",
-        "Origin": "https://robota.ua",
-        "Referer": "https://robota.ua"
+        "Origin": web_base,
+        "Referer": f"{web_base}/zapros/qa/ukraine",
     }
 
-    response = requests.post(
-        url,
-        json=payload,
-        headers=headers,
-        impersonate="chrome",
-        timeout=15
-    )
-    response.raise_for_status()
+    with requests.Session(impersonate="chrome") as session:
+        session.get(f"{web_base}/zapros/qa/ukraine", timeout=15)
+
+        response = session.post(
+            url,
+            json=payload,
+            headers=api_headers,
+            timeout=15
+        )
+        response.raise_for_status()
 
     data = response.json()
     documents = data.get("documents", [])
     normalized_jobs = []
-
-    web_base = "https://" + "robota.ua"
 
     for item in documents:
         vac_id = item.get("id")
