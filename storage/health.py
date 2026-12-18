@@ -49,7 +49,7 @@ def evaluate_sources_health(run_results, health_data):
                 "last_status": "error",
                 "updated_at": now_iso,
             }
-            alerts.append(f"❌ <b>{source}</b>: Exception — <code>{error}</code>")
+            alerts.append(f"<b>{source}</b>\n<code>{error}</code>")
         elif count == 0:
             zero_streak += 1
             health[source] = {
@@ -60,7 +60,7 @@ def evaluate_sources_health(run_results, health_data):
             }
             if zero_streak >= ZERO_RUNS_THRESHOLD:
                 alerts.append(
-                    f"⚠️ <b>{source}</b>: 0 jobs for <b>{zero_streak}</b> consecutive runs"
+                    f"<b>{source}</b>\n0 jobs across {zero_streak} consecutive runs"
                 )
         else:
             # Source recovered or healthy -> reset counter
