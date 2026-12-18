@@ -4,122 +4,121 @@
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 75,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "DOU": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 20,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Lobby X": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 16,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Robota.ua": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 3,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Happy Monday": {
-    "consecutive_zero_runs": 0,
-    "last_error": null,
-    "last_status": "ok",
-    "last_job_count": 1,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "consecutive_zero_runs": 1,
+    "last_error": "403 Client Error: Forbidden for url: https://happymonday.ua/jobs-search/qa-manual",
+    "last_status": "error",
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Telegram": {
-    "consecutive_zero_runs": 2,
+    "consecutive_zero_runs": 3,
     "last_error": null,
     "last_status": "zero_jobs",
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Just Join IT": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
-    "last_job_count": 3,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "last_job_count": 1,
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "No Fluff Jobs": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
-    "last_job_count": 114,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "last_job_count": 115,
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Dev.bg": {
-    "consecutive_zero_runs": 2,
+    "consecutive_zero_runs": 3,
     "last_error": null,
     "last_status": "zero_jobs",
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "AshbyHQ": {
-    "consecutive_zero_runs": 2,
+    "consecutive_zero_runs": 3,
     "last_error": null,
     "last_status": "zero_jobs",
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Greenhouse": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 19,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Remotive": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 13,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "RemoteOK": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 100,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Jobicy": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 50,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Arbeitnow": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 300,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Himalayas": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 20,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "We Work Remotely": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
-    "last_job_count": 1470,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "last_job_count": 1473,
+    "updated_at": "2026-12-18T19:43:48Z"
   },
   "Working Nomads": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
-    "last_job_count": 43,
-    "updated_at": "2026-12-18T14:42:14Z"
+    "last_job_count": 42,
+    "updated_at": "2026-12-18T19:43:48Z"
   }
 }
