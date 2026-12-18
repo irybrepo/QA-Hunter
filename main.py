@@ -1,3 +1,4 @@
+import html
 import os
 import sys
 import warnings
@@ -25,17 +26,19 @@ from sources.workingnomads import get_jobs as get_workingnomads_jobs
 from filters.qa_filter import filter_qa_jobs
 from filters.deduplicate import remove_duplicates
 from storage.history import load_sent_jobs, save_sent_jobs
-from notifiers.telegram import notify_new_jobs
+from storage.health import load_source_health, save_source_health, evaluate_sources_health
+from notifiers.telegram import notify_new_jobs, notify_health_alerts
 
 
 def fetch_safely(source_name, fetch_func):
     try:
         jobs = fetch_func()
         print(f"[OK] {source_name}: {len(jobs)} jobs")
-        return jobs
+        return jobs, {"source": source_name, "count": len(jobs), "error": None}
     except Exception as e:
         print(f"[ERROR] {source_name}: {e}")
-        return []
+        safe_err = html.escape(str(e)[:200])
+        return [], {"source": source_name, "count": 0, "error": safe_err}
 
 
 def main():
@@ -63,8 +66,11 @@ def main():
     ]
 
     all_jobs = []
+    run_results = []
     for name, func in sources:
-        all_jobs += fetch_safely(name, func)
+        jobs, status = fetch_safely(name, func)
+        all_jobs += jobs
+        run_results.append(status)
 
     unique_jobs = remove_duplicates(all_jobs)
     qa_jobs = filter_qa_jobs(unique_jobs)
@@ -73,8 +79,15 @@ def main():
     print(f"Total unique jobs fetched: {len(unique_jobs)}")
     print(f"Relevant Manual QA jobs (<= 14 days, UA-friendly): {len(qa_jobs)}")
 
+    health_data = load_source_health()
+    updated_health, health_alerts = evaluate_sources_health(run_results, health_data)
+
     if dry_run:
-        print("[DRY-RUN] Skipping Telegram notification and history save.")
+        print("[DRY-RUN] Skipping Telegram notification and history/health save.")
+        if health_alerts:
+            print("[DRY-RUN] Health alerts that would be sent:")
+            for alert in health_alerts:
+                print(f"  -> {alert}")
         for job in qa_jobs:
             if job.get("source") == "Happy Monday":
                 print(f"  -> [Happy Monday] {job.get('title')} @ {job.get('company_name')} ({job.get('location')}) | {job.get('url')}")
@@ -82,10 +95,18 @@ def main():
 
     bot_token = os.getenv("TG_BOT_TOKEN", "").strip()
     chat_id = os.getenv("TG_CHAT_ID", "").strip()
+    admin_chat_id = (
+        os.getenv("ADMIN_CHAT_ID", "").strip()
+        or os.getenv("TELEGRAM_CHAT_ID", "").strip()
+        or chat_id
+    )
 
     sent_history = load_sent_jobs()
     updated_history = notify_new_jobs(qa_jobs, bot_token, chat_id, sent_history)
     save_sent_jobs(updated_history)
+
+    save_source_health(updated_health)
+    notify_health_alerts(health_alerts, bot_token, admin_chat_id)
 
 
 if __name__ == "__main__":
