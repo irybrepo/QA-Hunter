@@ -4,122 +4,120 @@
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 75,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "DOU": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 20,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Lobby X": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 16,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Robota.ua": {
-    "consecutive_zero_runs": 0,
-    "last_error": null,
-    "last_status": "ok",
-    "last_job_count": 3,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "consecutive_zero_runs": 1,
+    "last_error": "HTTP Error 403: ",
+    "last_status": "error",
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Happy Monday": {
-    "consecutive_zero_runs": 0,
-    "last_error": null,
-    "last_status": "ok",
-    "last_job_count": 6,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "consecutive_zero_runs": 1,
+    "last_error": "HTTP Error 403: ",
+    "last_status": "error",
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Telegram": {
-    "consecutive_zero_runs": 4,
+    "consecutive_zero_runs": 5,
     "last_error": null,
     "last_status": "zero_jobs",
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Just Join IT": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 1,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "No Fluff Jobs": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 115,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Dev.bg": {
-    "consecutive_zero_runs": 4,
+    "consecutive_zero_runs": 5,
     "last_error": null,
     "last_status": "zero_jobs",
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "AshbyHQ": {
-    "consecutive_zero_runs": 4,
+    "consecutive_zero_runs": 5,
     "last_error": null,
     "last_status": "zero_jobs",
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Greenhouse": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 19,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Remotive": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 13,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "RemoteOK": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 100,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Jobicy": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 50,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Arbeitnow": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 300,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Himalayas": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 20,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "We Work Remotely": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
-    "last_job_count": 1474,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "last_job_count": 1475,
+    "updated_at": "2026-12-18T20:20:24Z"
   },
   "Working Nomads": {
     "consecutive_zero_runs": 0,
     "last_error": null,
     "last_status": "ok",
     "last_job_count": 42,
-    "updated_at": "2026-12-18T20:04:35Z"
+    "updated_at": "2026-12-18T20:20:24Z"
   }
 }
