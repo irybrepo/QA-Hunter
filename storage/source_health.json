@@ -1,0 +1,125 @@
+{
+  "Djinni": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 79,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "DOU": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 20,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Lobby X": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 16,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Robota.ua": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 3,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Happy Monday": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 1,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Telegram": {
+    "consecutive_zero_runs": 1,
+    "last_error": null,
+    "last_status": "zero_jobs",
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Just Join IT": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 2,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "No Fluff Jobs": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 123,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Dev.bg": {
+    "consecutive_zero_runs": 1,
+    "last_error": null,
+    "last_status": "zero_jobs",
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "AshbyHQ": {
+    "consecutive_zero_runs": 1,
+    "last_error": null,
+    "last_status": "zero_jobs",
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Greenhouse": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 18,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Remotive": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 12,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "RemoteOK": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 100,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Jobicy": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 50,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Arbeitnow": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 300,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Himalayas": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 20,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "We Work Remotely": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 1477,
+    "updated_at": "2026-12-18T09:44:55Z"
+  },
+  "Working Nomads": {
+    "consecutive_zero_runs": 0,
+    "last_error": null,
+    "last_status": "ok",
+    "last_job_count": 43,
+    "updated_at": "2026-12-18T09:44:55Z"
+  }
+}
