@@ -9,6 +9,32 @@ from storage.history import generate_job_hash
 UA_SOURCE_KEYS = {s.strip().lower() for s in UA_NATIVE_SOURCES}
 
 
+def _clean_token(bot_token):
+    raw_token = "".join((bot_token or "").split())
+    match = re.search(r"(\d+:[A-Za-z0-9_-]+)", raw_token)
+    return match.group(1) if match else raw_token
+
+
+def _send_telegram_message(clean_token, clean_chat_id, text):
+    host = "https://api." + "telegram.org"
+    api_url = f"{host}/bot{clean_token}/sendMessage"
+    payload = {
+        "chat_id": clean_chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+
+    try:
+        response = requests.post(api_url, json=payload, timeout=15)
+        if response.status_code == 200:
+            return True
+        print(f"[ERROR] Telegram API ({response.status_code}): {response.text}")
+    except Exception as e:
+        print(f"[ERROR] Failed to send Telegram message: {e}")
+    return False
+
+
 def format_job_message(job):
     source = (job.get("source") or "Unknown").strip()
     source_key = source.lower()
@@ -69,39 +95,43 @@ def notify_new_jobs(jobs, bot_token, chat_id, sent_history):
         print("[INFO] No new jobs to send to Telegram.")
         return history
 
-    raw_token = "".join((bot_token or "").split())
-    match = re.search(r"(\d+:[A-Za-z0-9_-]+)", raw_token)
-    clean_token = match.group(1) if match else raw_token
+    clean_token = _clean_token(bot_token)
     clean_chat_id = (chat_id or "").strip()
 
     if not clean_token or not clean_chat_id:
         print("[WARN] TG_BOT_TOKEN or TG_CHAT_ID is missing. Skipping Telegram notifications.")
         return history
 
-    host = "https://api." + "telegram.org"
-    api_url = f"{host}/bot{clean_token}/sendMessage"
     sent_count = 0
 
     for job, job_hash in new_jobs:
         text = format_job_message(job)
-        payload = {
-            "chat_id": clean_chat_id,
-            "text": text,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        }
-
-        try:
-            response = requests.post(api_url, json=payload, timeout=15)
-            if response.status_code == 200:
-                history[job_hash] = int(time.time())
-                sent_count += 1
-            else:
-                print(f"[ERROR] Telegram API ({response.status_code}): {response.text}")
-        except Exception as e:
-            print(f"[ERROR] Failed to send Telegram message: {e}")
+        if _send_telegram_message(clean_token, clean_chat_id, text):
+            history[job_hash] = int(time.time())
+            sent_count += 1
 
         time.sleep(1.5)
 
     print(f"[OK] Sent {sent_count}/{len(new_jobs)} new jobs to Telegram.")
     return history
+
+
+def notify_health_alerts(alerts, bot_token, admin_chat_id):
+    if not alerts:
+        return False
+
+    clean_token = _clean_token(bot_token)
+    clean_chat_id = (admin_chat_id or "").strip()
+
+    if not clean_token or not clean_chat_id:
+        print("[WARN] TG_BOT_TOKEN or ADMIN_CHAT_ID/TG_CHAT_ID is missing. Skipping health alert.")
+        return False
+
+    header = "🚨 <b>QA-Hunter Scraper Health Alert</b>\n"
+    body = "\n".join(alerts)
+    text = f"{header}\n{body}"
+
+    if _send_telegram_message(clean_token, clean_chat_id, text):
+        print(f"[OK] Sent scraper health alert ({len(alerts)} issue(s)) to Telegram.")
+        return True
+    return False
