@@ -31,15 +31,16 @@ jobs:
         env:
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
         run: python main.py
 
-      - name: Save sent jobs history
+      - name: Save storage state
         run: |
-          git config --local user.email "github-actions[bot]@://github.com"
+          git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git add storage/sent_jobs.json
+          git add storage/sent_jobs.json storage/source_health.json
           if ! git diff --staged --quiet; then
-            git commit -m "Update sent_jobs history"
+            git commit -m "Update storage state (history & source health)"
             git pull --rebase origin main
             git push
           fi
