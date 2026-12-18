@@ -127,9 +127,9 @@ def notify_health_alerts(alerts, bot_token, admin_chat_id):
         print("[WARN] TG_BOT_TOKEN or ADMIN_CHAT_ID/TG_CHAT_ID is missing. Skipping health alert.")
         return False
 
-    header = "🚨 <b>QA-Hunter Scraper Health Alert</b>\n"
-    body = "\n".join(alerts)
-    text = f"{header}\n{body}"
+    header = "⚠️ <b>Scraper Health Alert</b>"
+    body = "\n\n".join(alerts)
+    text = f"{header}\n\n{body}"
 
     if _send_telegram_message(clean_token, clean_chat_id, text):
         print(f"[OK] Sent scraper health alert ({len(alerts)} issue(s)) to Telegram.")
