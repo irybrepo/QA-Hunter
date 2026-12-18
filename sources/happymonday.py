@@ -1,15 +1,50 @@
 import re
 import json
 from datetime import datetime, timedelta, timezone
-import requests
 from bs4 import BeautifulSoup
 from config import HEADERS
 
+try:
+    from curl_cffi import requests as cffi_requests
+except ImportError:
+    cffi_requests = None
+
+try:
+    import cloudscraper
+except ImportError:
+    cloudscraper = None
+
+import requests
+
 BASE_URL = "https://happymonday.ua"
 SEARCH_URLS = [
-    "https://happymonday.ua/jobs-search/qa-manual",
-    "https://happymonday.ua/jobs-search/qa-automation",
+    f"{BASE_URL}/jobs-search/qa-manual",
+    f"{BASE_URL}/jobs-search/qa-automation",
 ]
+
+
+def _fetch_html(url, headers):
+    if cffi_requests is not None:
+        resp = cffi_requests.get(
+            url,
+            headers=headers,
+            impersonate="chrome",
+            timeout=20,
+        )
+        resp.raise_for_status()
+        return resp.text
+
+    if cloudscraper is not None:
+        scraper = cloudscraper.create_scraper(
+            browser={"browser": "chrome", "platform": "darwin", "desktop": True}
+        )
+        resp = scraper.get(url, headers=headers, timeout=20)
+        resp.raise_for_status()
+        return resp.text
+
+    resp = requests.get(url, headers=headers, timeout=20)
+    resp.raise_for_status()
+    return resp.text
 
 
 def _parse_relative_date_iso(text):
@@ -33,7 +68,7 @@ def _parse_relative_date_iso(text):
 
 def _extract_location(card_text):
     loc_match = re.search(
-        r"(?:Віддалений|Віддалено|Remote)\s+([A-Za-zА-Яа-яІіЇїЄєҐґ\s,\-]+?\(([A-Za-zА-Яа-яІіЇїЄєҐґ]+)\))",
+        r"(?:Віддалений|Віддалено|Remote)\s+([A-Za-zА-Яа-яІіЇїЄєҐґ\s,\-]+?\(([A-Za-zА-Яа-яІіЇїЄєҐґ\s,]+)\))",
         card_text,
         flags=re.IGNORECASE,
     )
@@ -44,6 +79,19 @@ def _extract_location(card_text):
             return None
         return f"Remote ({full_loc})"
     return "Ukraine / Remote"
+
+
+def _find_job_card(link):
+    curr = link.parent
+    for _ in range(6):
+        if not curr or curr.name in {"body", "html", "[document]"}:
+            break
+        txt = curr.get_text(" ", strip=True)
+        # Ensure we found a single job card (has card footer markers, not multiple cards)
+        if ("податися" in txt.lower() or "останнє оновлення" in txt.lower()) and len(txt) < 1500:
+            return curr
+        curr = curr.parent
+    return None
 
 
 def _parse_page(html_text, seen_urls):
@@ -58,7 +106,7 @@ def _parse_page(html_text, seen_urls):
             for item in items:
                 if item.get("@type") != "JobPosting":
                     continue
-                url = item.get("url", "")
+                url = item.get("url", "").split("?")[0]
                 if not url or url in seen_urls:
                     continue
                 seen_urls.add(url)
@@ -90,15 +138,12 @@ def _parse_page(html_text, seen_urls):
         if "/jobs/" not in href or "jobs-search" in href:
             continue
 
-        full_url = href if href.startswith("http") else f"{BASE_URL}{href}"
+        clean_href = href.split("?")[0]
+        full_url = clean_href if clean_href.startswith("http") else f"{BASE_URL}{clean_href}"
         if full_url in seen_urls:
             continue
 
-        card = link.find_parent(["article", "li", "div"])
-        # Walk up if immediate div is just an inner wrapper around the link
-        while card and card.name == "div" and len(card.get_text(strip=True)) < 30 and card.parent:
-            card = card.parent
-
+        card = _find_job_card(link)
         if not card:
             continue
 
@@ -139,15 +184,19 @@ def _parse_page(html_text, seen_urls):
 
 def get_jobs():
     request_headers = dict(HEADERS)
-    request_headers["Accept-Language"] = "uk-UA,uk;q=0.9,en-US;q=0.8,en;q=0.7"
+    request_headers.update({
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "uk-UA,uk;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Referer": f"{BASE_URL}/",
+        "Upgrade-Insecure-Requests": "1",
+    })
 
     all_jobs = []
     seen_urls = set()
 
     for search_url in SEARCH_URLS:
-        response = requests.get(search_url, headers=request_headers, timeout=20)
-        response.raise_for_status()
-        all_jobs.extend(_parse_page(response.text, seen_urls))
+        html_text = _fetch_html(search_url, request_headers)
+        all_jobs.extend(_parse_page(html_text, seen_urls))
 
     return all_jobs
 
