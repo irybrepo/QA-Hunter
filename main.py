@@ -26,7 +26,12 @@ from sources.workingnomads import get_jobs as get_workingnomads_jobs
 from filters.qa_filter import filter_qa_jobs
 from filters.deduplicate import remove_duplicates
 from storage.history import load_sent_jobs, save_sent_jobs
-from storage.health import load_source_health, save_source_health, evaluate_sources_health
+from storage.health import (
+    load_source_health,
+    save_source_health,
+    evaluate_sources_health,
+    mark_sources_alerted,
+)
 from notifiers.telegram import notify_new_jobs, notify_health_alerts
 
 
@@ -80,7 +85,9 @@ def main():
     print(f"Relevant Manual QA jobs (<= 14 days, UA-friendly): {len(qa_jobs)}")
 
     health_data = load_source_health()
-    updated_health, health_alerts = evaluate_sources_health(run_results, health_data)
+    updated_health, health_alerts, alerted_sources = evaluate_sources_health(
+        run_results, health_data
+    )
 
     if dry_run:
         print("[DRY-RUN] Skipping Telegram notification and history/health save.")
@@ -105,8 +112,10 @@ def main():
     updated_history = notify_new_jobs(qa_jobs, bot_token, chat_id, sent_history)
     save_sent_jobs(updated_history)
 
+    if notify_health_alerts(health_alerts, bot_token, admin_chat_id):
+        updated_health = mark_sources_alerted(updated_health, alerted_sources)
+
     save_source_health(updated_health)
-    notify_health_alerts(health_alerts, bot_token, admin_chat_id)
 
 
 if __name__ == "__main__":
