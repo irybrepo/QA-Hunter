@@ -1,3 +1,4 @@
+cat << 'EOF' > .github/workflows/hunt.yml
 name: QA Hunter Job Alert
 
 on:
@@ -25,7 +26,10 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
 
       - name: Run QA Hunter
         env:
@@ -44,3 +48,4 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+EOF
