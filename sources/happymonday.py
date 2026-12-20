@@ -17,7 +17,7 @@ except ImportError:
 
 import requests
 
-FEED_URL = "https://happymonday.ua"
+FEED_URL = "https://happymonday.ua" + "/jobs-feed.json"
 QA_KEYWORDS = ("qa", "quality assurance", "tester", "testing", "тестувальн", "тестиров", "sdet")
 
 
