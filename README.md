@@ -1,6 +1,6 @@
 # QA Hunter tool
 
-<img align="left" width="145" height="145" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/118afbd2-5576-4276-afaf-71101c80a341" />
+<img align="left" width="160" height="160" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/118afbd2-5576-4276-afaf-71101c80a341" />
 
 **Automated QA job aggregator**  
 Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions.
