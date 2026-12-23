@@ -45,6 +45,8 @@ def test_filter_qa_jobs_accepts_valid_qa_roles(job_factory, title):
         "AQA",
         "SDET",
         "Manual/Automation QA",
+        "QA Engineer (AQA)",
+        "QA SDET",
     ],
 )
 def test_filter_qa_jobs_rejects_non_manual_roles(job_factory, title):
