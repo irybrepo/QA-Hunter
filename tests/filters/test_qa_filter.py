@@ -126,3 +126,14 @@ def test_filter_qa_jobs_rejects_warsaw_without_remote_for_dou_and_remoteok(job_f
     result = filter_qa_jobs([job])
 
     assert result == []
+
+
+def test_filter_qa_jobs_rejects_strict_office_marker_in_description(job_factory):
+    job = job_factory(
+        location="Remote",
+        description="Great QA opportunity, office only after probation.",
+    )
+
+    result = filter_qa_jobs([job])
+
+    assert result == []
