@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import pytest
 from filters.qa_filter import filter_qa_jobs
 
@@ -55,3 +55,32 @@ def test_filter_qa_jobs_rejects_non_manual_roles(job_factory, title):
     result = filter_qa_jobs([job])
 
     assert result == []
+
+
+def test_filter_qa_jobs_accepts_14_days_old_job(job_factory):
+    date_14_days_ago = (datetime.now(timezone.utc) - timedelta(days=14)).isoformat()
+    job = job_factory(date=date_14_days_ago)
+
+    result = filter_qa_jobs([job])
+
+    assert len(result) == 1
+    assert result[0]["days_old"] == 14
+
+
+def test_filter_qa_jobs_rejects_15_days_old_job(job_factory):
+    date_15_days_ago = (datetime.now(timezone.utc) - timedelta(days=15)).isoformat()
+    job = job_factory(date=date_15_days_ago)
+
+    result = filter_qa_jobs([job])
+
+    assert result == []
+
+
+@pytest.mark.parametrize("missing_date", [None, ""])
+def test_filter_qa_jobs_accepts_job_without_date(job_factory, missing_date):
+    job = job_factory(date=missing_date)
+
+    result = filter_qa_jobs([job])
+
+    assert len(result) == 1
+    assert result[0]["days_old"] == 99
