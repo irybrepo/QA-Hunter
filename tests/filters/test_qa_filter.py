@@ -84,3 +84,45 @@ def test_filter_qa_jobs_accepts_job_without_date(job_factory, missing_date):
 
     assert len(result) == 1
     assert result[0]["days_old"] == 99
+
+
+def test_filter_qa_jobs_accepts_remote_location(job_factory):
+    job = job_factory(location="Remote")
+
+    result = filter_qa_jobs([job])
+
+    assert len(result) == 1
+
+
+@pytest.mark.parametrize("source", ["RemoteOK", "Djinni"])
+@pytest.mark.parametrize(
+    "location",
+    [
+        "Office Only",
+        "Lviv only",
+        "Warsaw only",
+    ],
+)
+def test_filter_qa_jobs_rejects_office_and_city_only_locations(job_factory, source, location):
+    job = job_factory(source=source, location=location)
+
+    result = filter_qa_jobs([job])
+
+    assert result == []
+
+
+def test_filter_qa_jobs_accepts_warsaw_without_remote_for_djinni(job_factory):
+    job = job_factory(source="Djinni", location="Warsaw")
+
+    result = filter_qa_jobs([job])
+
+    assert len(result) == 1
+
+
+@pytest.mark.parametrize("source", ["DOU", "RemoteOK"])
+def test_filter_qa_jobs_rejects_warsaw_without_remote_for_dou_and_remoteok(job_factory, source):
+    job = job_factory(source=source, location="Warsaw")
+
+    result = filter_qa_jobs([job])
+
+    assert result == []
