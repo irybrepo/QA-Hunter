@@ -1,12 +1,14 @@
 # QA Hunter tool
 
-<img align="left" width="136" height="132" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/118afbd2-5576-4276-afaf-71101c80a341" />
+<img align="left" width="145" height="145" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/118afbd2-5576-4276-afaf-71101c80a341" />
 
 **Automated QA job aggregator**  
 Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions.
 
-**Telegram:** [@qahunterapi](https://t.me/qahunterapi)  
-**Status:** Active development. Check [Issues ›](../../issues) , [Roadmap ›](https://github.com/users/irybrepo/projects/1) for known bugs.
+**Telegram:** [@qahunterapi](https://t.me/qahunterapi) <br>
+**Documentation:** [Wiki ›](https://github.com/irybrepo/QA-Hunter/wiki/) <br>
+**Status:** Active development. Check [Issues ›](../../issues) , [Roadmap ›](https://github.com/users/irybrepo/projects/1) for known bugs.<br>
+
 
 <br clear="left"/>
 
@@ -37,6 +39,11 @@ python main.py
 2. Enable **Read and write permissions** in **Settings > Actions > General**.
 
 ## Changelog
+
+### v1.3.0 (Dec 2026)
+* **Autotest Module:** Add offline pytest regression tests for job filters with RemoteOK parser checks. See [Autotest Module ›](https://github.com/irybrepo/QA-Hunter/wiki/Autotest-Module).
+* **CI Checks:** Run tests in GitHub Actions on every pull request to "main" and after merge.
+* **Task Report:** See [Issue #39 ›](https://github.com/irybrepo/QA-Hunter/issues/39) for scope with test results.
 
 ### v1.2.0
 * **Health Alerts:** Send instant Telegram notifications when any parser encounters runtime errors.
