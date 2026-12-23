@@ -31,10 +31,7 @@ def sample_jobs():
 def test_remove_duplicates_case_insensitive(sample_jobs):
     result = remove_duplicates(sample_jobs)
 
-    assert len(result) == 3
-    assert result[0]["id"] == 1
-    assert result[1]["company_name"] == "Beta Tech"
-    assert result[2]["title"] == "Mobile QA Tester"
+    assert [job["id"] for job in result] == [1, 3, 4]
 
 
 def test_remove_duplicates_keeps_same_title_different_companies():
