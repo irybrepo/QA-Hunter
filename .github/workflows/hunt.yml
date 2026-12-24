@@ -25,21 +25,10 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
-
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
-            playwright install chromium --with-deps
-          else
-            playwright install-deps chromium
-          fi
+          playwright install chromium --with-deps
 
       - name: Run QA Hunter
         env:
@@ -50,7 +39,7 @@ jobs:
 
       - name: Save storage state
         run: |
-          git config --local user.email "41898282+github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add storage/sent_jobs.json storage/source_health.json
           if ! git diff --staged --quiet; then
