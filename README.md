@@ -41,7 +41,7 @@ python main.py
 ## Changelog
 
 ### v1.3.0 (Dec 2026)
-* **Autotest Module:** Add offline pytest regression tests for job filters with RemoteOK parser checks. See [Autotest Module ›](https://github.com/irybrepo/QA-Hunter/wiki/Autotest-Module).
+* **Autotest Module:** Added offline pytest regression tests for job filters with RemoteOK parser checks. See [Autotest Module ›](https://github.com/irybrepo/QA-Hunter/wiki/Autotest-Module).
 * **CI Checks:** Run tests in GitHub Actions on every pull request to "main" and after merge.
 * **Task Report:** See [Issue #39 ›](https://github.com/irybrepo/QA-Hunter/issues/39) for scope with test results.
 
