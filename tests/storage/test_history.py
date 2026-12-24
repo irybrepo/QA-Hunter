@@ -19,6 +19,17 @@ def isolated_history_file(tmp_path, monkeypatch):
     return file_path
 
 
+def test_generate_job_hash_is_stable():
+    assert generate_job_hash("Acme Corp", "Manual QA Engineer") == "993658d2aae9"
+
+
+def test_generate_job_hash_differs_for_different_jobs():
+    base = generate_job_hash("Acme", "QA")
+
+    assert base != generate_job_hash("Other", "QA")
+    assert base != generate_job_hash("Acme", "SDET")
+
+
 def test_generate_job_hash_normalizes_case_and_whitespace():
     hash_clean = generate_job_hash("Acme Corp", "Manual QA Engineer")
     hash_messy = generate_job_hash("  ACME   corp\n", "\tManual   QA\nEngineer  ")
@@ -82,7 +93,7 @@ def test_load_sent_jobs_migrates_legacy_list_format(isolated_history_file):
     [
         "{corrupted json: [",
         "",
-        "just a plain string",
+        '"just a plain string"',
         "42",
     ],
 )
@@ -109,7 +120,7 @@ def test_load_sent_jobs_ignores_invalid_timestamp_values(isolated_history_file):
     assert result == {"valid_float_ts": FIXED_NOW - 11}
 
 
-def test_save_sent_jobs_creates_directory_and_purges_expired_records(isolated_history_file):
+def test_save_sent_jobs_creates_directory_sorts_keys_and_purges_expired(isolated_history_file):
     history_to_save = {
         "b_valid": FIXED_NOW - 500,
         "a_boundary": FIXED_NOW - TTL_SECONDS,
@@ -125,3 +136,16 @@ def test_save_sent_jobs_creates_directory_and_purges_expired_records(isolated_hi
         "a_boundary": FIXED_NOW - TTL_SECONDS,
         "b_valid": FIXED_NOW - 500,
     }
+    assert list(saved_data.keys()) == ["a_boundary", "b_valid"]
+
+
+def test_save_and_load_sent_jobs_round_trip(isolated_history_file):
+    initial_history = {
+        "job_alpha": FIXED_NOW - 120,
+        "job_beta": FIXED_NOW - 3600,
+    }
+
+    save_sent_jobs(initial_history)
+    reloaded_history = load_sent_jobs()
+
+    assert reloaded_history == initial_history
