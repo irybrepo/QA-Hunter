@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://w3.org">
+  <channel>
+    <title>Latest Job Vacancies at Djinni</title>
+    <link>http://djinni.co</link>
+    <description>Stay updated with the newest job opportunities at Djinni.</description>
+    <lastBuildDate>Thu, 24 Dec 2026 12:40:39 +0200</lastBuildDate>
+    <item>
+      <title>Manual QA Engineer (Payments, FinTech)</title>
+      <link>https://djinni.co/jobs/1-manual-qa/</link>
+      <description>&lt;p&gt;Шукаємо Manual QA Engineer у продуктову команду сервісу криптообміну.&lt;/p&gt;</description>
+      <pubDate>Thu, 24 Dec 2026 12:40:39 +0200</pubDate>
+      <guid>https://djinni.co/jobs/1-manual-qa/</guid>
+      <category>QA</category>
+    </item>
+    <item>
+      <title>Senior QA Engineer (Server)</title>
+      <link>https://djinni.co/jobs/2-senior-qa/</link>
+      <description>&lt;p&gt;Ajax Systems — міжнародна технологічна компанія.&lt;/p&gt;</description>
+      <pubDate>Thu, 24 Dec 2026 11:14:36 +0200</pubDate>
+      <guid>https://djinni.co/jobs/2-senior-qa/</guid>
+      <category>QA</category>
+    </item>
+    <item>
+      <title>Junior Manual QA Engineer (Device)</title>
+      <link>https://djinni.co/jobs/3-junior-qa/</link>
+      <description>&lt;p&gt;Ajax шукає Junior Manual QA Engineer в команду забезпечення якості девайсів в Києві.&lt;/p&gt;</description>
+      <pubDate>Thu, 24 Dec 2026 11:14:33 +0200</pubDate>
+      <guid>https://djinni.co/jobs/3-junior-qa/</guid>
+      <category>QA</category>
+    </item>
+  </channel>
+</rss>
