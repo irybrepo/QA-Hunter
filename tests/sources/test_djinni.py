@@ -8,7 +8,7 @@ from config import HEADERS
 from sources import djinni
 
 FIXTURE_PATH = Path(__file__).resolve().parent.parent / "fixtures" / "djinni_sample.xml"
-EXPECTED_URL = "https://djinni.co"
+EXPECTED_URL = "https://djinni.co" + "/jobs/rss/?primary_keyword=QA"
 
 
 def _make_response(content: bytes, status_code: int = 200) -> Mock:
