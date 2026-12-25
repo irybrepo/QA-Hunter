@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import Mock
 import pytest
@@ -73,7 +74,7 @@ def test_get_jobs_applies_default_company_and_location_when_missing(monkeypatch)
     assert minimal_job["date"] == "24 грудня"
 
 
-def test_get_jobs_skips_vacancy_item_without_title_link(monkeypatch):
+def test_get_jobs_skips_vacancy_item_without_title_link_and_sets_empty_optional_fields(monkeypatch):
     valid_url = f"{BASE_URL}/companies/valid-co/vacancies/1004/"
     html = f"""
     <ul>
@@ -97,28 +98,53 @@ def test_get_jobs_skips_vacancy_item_without_title_link(monkeypatch):
 
     assert len(jobs) == 1
     assert jobs[0]["title"] == "Valid Manual QA"
+    assert jobs[0]["company_name"] == "DOU Employer"
+    assert jobs[0]["location"] == "Ukraine"
     assert jobs[0]["url"] == valid_url
+    assert jobs[0]["date"] == ""
+    assert jobs[0]["description"] == ""
 
 
-def test_get_jobs_handles_empty_page_and_http_error(monkeypatch):
+def test_get_jobs_returns_empty_list_when_page_has_no_vacancies(monkeypatch):
     _mock_scraper(monkeypatch, _make_response("<html><body><ul class='lt'></ul></body></html>", status_code=200))
+
     assert dou.get_jobs() == []
 
-    _mock_scraper(monkeypatch, _make_response("", status_code=403))
+
+@pytest.mark.parametrize("status_code", [403, 500])
+def test_get_jobs_raises_on_http_error(monkeypatch, status_code):
+    _mock_scraper(monkeypatch, _make_response("", status_code=status_code))
+
     with pytest.raises(requests.HTTPError):
         dou.get_jobs()
 
 
-def test_freshness_filter_handles_dou_ukrainian_date_format(monkeypatch):
+def test_freshness_filter_parses_dou_ukrainian_date_and_excludes_stale_jobs(monkeypatch):
     sample_html = FIXTURE_PATH.read_text(encoding="utf-8")
     _mock_scraper(monkeypatch, _make_response(sample_html))
 
     dou_jobs = dou.get_jobs()
-    manual_qa_job = [dou_jobs[2]]
+    manual_qa_job = dou_jobs[2]  # date="24 грудня"
 
-    filtered = filter_qa_jobs(manual_qa_job)
+    class FixedDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 26, 12, 0, tzinfo=tz or timezone.utc)
 
-    assert len(filtered) == 1
-    assert filtered[0]["title"] == "Manual QA Engineer (MilTech)"
-    assert filtered[0]["date"] == "24 грудня"
-    assert filtered[0]["days_old"] == 99
+    monkeypatch.setattr("filters.qa_filter.datetime", FixedDateTime)
+    fresh_filtered = filter_qa_jobs([dict(manual_qa_job)])
+
+    assert len(fresh_filtered) == 1
+    assert fresh_filtered[0]["title"] == "Manual QA Engineer (MilTech)"
+    assert fresh_filtered[0]["date"] == "24 грудня"
+    assert fresh_filtered[0]["days_old"] == 2
+
+    class StaleDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2027, 1, 15, 12, 0, tzinfo=tz or timezone.utc)
+
+    monkeypatch.setattr("filters.qa_filter.datetime", StaleDateTime)
+    stale_filtered = filter_qa_jobs([dict(manual_qa_job)])
+
+    assert stale_filtered == []

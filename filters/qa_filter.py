@@ -1,6 +1,7 @@
 import html
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from config import (
     MAX_DAYS_OLD,
@@ -42,12 +43,70 @@ HARDWARE_EXCLUDE_KEYWORDS = [
 
 STRICT_REMOTE_REQUIRED_SOURCES = {"Robota.ua", "DOU"}
 
+UA_GENITIVE_MONTHS = {
+    "січня": 1,
+    "лютого": 2,
+    "березня": 3,
+    "квітня": 4,
+    "травня": 5,
+    "червня": 6,
+    "липня": 7,
+    "серпня": 8,
+    "вересня": 9,
+    "жовтня": 10,
+    "листопада": 11,
+    "грудня": 12,
+}
 
-def _parse_date(date_val):
+UA_DATE_RE = re.compile(r"^(\d{1,2})\s+([а-яіїєґ]+)(?:\s+(\d{4}))?$", re.IGNORECASE)
+
+
+KYIV_TZ = ZoneInfo("Europe/Kyiv")
+
+
+def _parse_ukrainian_date(date_str, reference_now):
+    lowered = " ".join(date_str.lower().split())
+    kyiv_now = reference_now.astimezone(KYIV_TZ)
+    today_utc = datetime(kyiv_now.year, kyiv_now.month, kyiv_now.day, tzinfo=timezone.utc)
+
+    if lowered == "сьогодні":
+        return today_utc
+    if lowered == "вчора":
+        return today_utc - timedelta(days=1)
+
+    match = UA_DATE_RE.match(lowered)
+    if not match:
+        return None
+
+    day = int(match.group(1))
+    month = UA_GENITIVE_MONTHS.get(match.group(2))
+    if month is None:
+        return None
+
+    explicit_year = match.group(3)
+    year = int(explicit_year) if explicit_year else kyiv_now.year
+
+    try:
+        parsed = datetime(year, month, day, tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+    # Handle year rollover when year is omitted (e.g., "24 грудня" evaluated in January)
+    if not explicit_year and (parsed.date() - kyiv_now.date()).days > 1:
+        try:
+            parsed = datetime(year - 1, month, day, tzinfo=timezone.utc)
+        except ValueError:
+            return None
+
+    return parsed
+
+
+def _parse_date(date_val, now=None):
     if not date_val:
         return None
 
     date_str = str(date_val).strip()
+    reference_now = now or datetime.now(timezone.utc)
 
     # 1. Unix timestamp (seconds or milliseconds)
     if date_str.isdigit():
@@ -73,7 +132,10 @@ def _parse_date(date_val):
             dt = dt.replace(tzinfo=timezone.utc)
         return dt
     except (TypeError, ValueError):
-        return None
+        pass
+
+    # 4. Localized Ukrainian dates (e.g., "24 грудня", "24 грудня 2025", "сьогодні", "вчора")
+    return _parse_ukrainian_date(date_str, reference_now)
 
 
 def _is_qa_title(title_lower):
@@ -146,7 +208,7 @@ def filter_qa_jobs(jobs):
         if not _is_qa_title(title_lower):
             continue
 
-        dt = _parse_date(job.get("date"))
+        dt = _parse_date(job.get("date"), now=now)
         if dt is not None:
             days_old = (now - dt).days
             if days_old > MAX_DAYS_OLD or days_old < -1:
