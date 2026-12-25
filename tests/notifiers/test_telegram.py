@@ -204,7 +204,7 @@ def test_notify_new_jobs_does_not_record_history_on_api_429_error(mock_post, moc
     updated_history = notify_new_jobs(jobs, "123456:TEST_TOKEN", "-100123456", {})
 
     assert mock_post.call_count == 1
-    assert mock_sleep.call_count == 0
+    assert mock_sleep.call_count == 1
     assert generate_job_hash("Co 1", "QA 1") not in updated_history
 
 
@@ -217,7 +217,7 @@ def test_notify_new_jobs_does_not_record_history_on_network_timeout(mock_post, m
     updated_history = notify_new_jobs(jobs, "123456:TEST_TOKEN", "-100123456", {})
 
     assert mock_post.call_count == 1
-    assert mock_sleep.call_count == 0
+    assert mock_sleep.call_count == 1
     assert generate_job_hash("Co 2", "QA 2") not in updated_history
 
 
