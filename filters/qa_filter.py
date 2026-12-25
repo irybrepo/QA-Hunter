@@ -1,6 +1,7 @@
 import html
 import re
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from config import (
     MAX_DAYS_OLD,
@@ -60,9 +61,13 @@ UA_GENITIVE_MONTHS = {
 UA_DATE_RE = re.compile(r"^(\d{1,2})\s+([а-яіїєґ]+)(?:\s+(\d{4}))?$", re.IGNORECASE)
 
 
+KYIV_TZ = ZoneInfo("Europe/Kyiv")
+
+
 def _parse_ukrainian_date(date_str, reference_now):
     lowered = " ".join(date_str.lower().split())
-    today_utc = datetime(reference_now.year, reference_now.month, reference_now.day, tzinfo=timezone.utc)
+    kyiv_now = reference_now.astimezone(KYIV_TZ)
+    today_utc = datetime(kyiv_now.year, kyiv_now.month, kyiv_now.day, tzinfo=timezone.utc)
 
     if lowered == "сьогодні":
         return today_utc
@@ -79,7 +84,7 @@ def _parse_ukrainian_date(date_str, reference_now):
         return None
 
     explicit_year = match.group(3)
-    year = int(explicit_year) if explicit_year else reference_now.year
+    year = int(explicit_year) if explicit_year else kyiv_now.year
 
     try:
         parsed = datetime(year, month, day, tzinfo=timezone.utc)
@@ -87,7 +92,7 @@ def _parse_ukrainian_date(date_str, reference_now):
         return None
 
     # Handle year rollover when year is omitted (e.g., "24 грудня" evaluated in January)
-    if not explicit_year and (parsed.date() - reference_now.date()).days > 1:
+    if not explicit_year and (parsed.date() - kyiv_now.date()).days > 1:
         try:
             parsed = datetime(year - 1, month, day, tzinfo=timezone.utc)
         except ValueError:
