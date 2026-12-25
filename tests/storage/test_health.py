@@ -196,10 +196,12 @@ def test_evaluate_sources_health_resets_streak_and_cooldown_on_recovery():
 
 def test_evaluate_sources_health_accepts_naive_now_datetime():
     naive_now = datetime(2026, 12, 25, 10, 0, 0)
-    run_results = [{"source": "RemoteOK", "count": 10, "error": None}]
+    existing = {"RemoteOK": {"last_alerted_at": "2026-12-20T10:00:00Z"}}
+    run_results = [{"source": "RemoteOK", "count": 0, "error": "Timeout"}]
 
-    updated, _, _ = evaluate_sources_health(run_results, {}, now=naive_now)
+    updated, alerts, _ = evaluate_sources_health(run_results, existing, now=naive_now)
 
+    assert alerts == []
     assert updated["RemoteOK"]["updated_at"] == FIXED_NOW_ISO
 
 # --- Marking alerted sources ---
