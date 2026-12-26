@@ -5,7 +5,7 @@
     "last_status": "ok",
     "last_job_count": 65,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "DOU": {
     "consecutive_zero_runs": 0,
@@ -13,7 +13,7 @@
     "last_status": "ok",
     "last_job_count": 20,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Lobby X": {
     "consecutive_zero_runs": 0,
@@ -21,15 +21,14 @@
     "last_status": "ok",
     "last_job_count": 16,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Robota.ua": {
-    "consecutive_zero_runs": 0,
+    "consecutive_zero_runs": 1,
     "last_error": null,
-    "last_status": "ok",
-    "last_job_count": 4,
+    "last_status": "zero_jobs",
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Happy Monday": {
     "consecutive_zero_runs": 0,
@@ -37,7 +36,7 @@
     "last_status": "ok",
     "last_job_count": 6,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Telegram": {
     "consecutive_zero_runs": 0,
@@ -45,7 +44,7 @@
     "last_status": "ok",
     "last_job_count": 4,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Just Join IT": {
     "consecutive_zero_runs": 0,
@@ -53,7 +52,7 @@
     "last_status": "ok",
     "last_job_count": 4,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "No Fluff Jobs": {
     "consecutive_zero_runs": 0,
@@ -61,14 +60,14 @@
     "last_status": "ok",
     "last_job_count": 147,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Dev.bg": {
-    "consecutive_zero_runs": 47,
+    "consecutive_zero_runs": 48,
     "last_error": null,
     "last_status": "zero_jobs",
     "last_alerted_at": "2026-12-19T13:52:37Z",
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "AshbyHQ": {
     "consecutive_zero_runs": 0,
@@ -76,7 +75,7 @@
     "last_status": "ok",
     "last_job_count": 10,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Greenhouse": {
     "consecutive_zero_runs": 0,
@@ -84,7 +83,7 @@
     "last_status": "ok",
     "last_job_count": 18,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Remotive": {
     "consecutive_zero_runs": 0,
@@ -92,7 +91,7 @@
     "last_status": "ok",
     "last_job_count": 12,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "RemoteOK": {
     "consecutive_zero_runs": 0,
@@ -100,7 +99,7 @@
     "last_status": "ok",
     "last_job_count": 100,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Jobicy": {
     "consecutive_zero_runs": 0,
@@ -108,7 +107,7 @@
     "last_status": "ok",
     "last_job_count": 50,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Arbeitnow": {
     "consecutive_zero_runs": 0,
@@ -116,7 +115,7 @@
     "last_status": "ok",
     "last_job_count": 300,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Himalayas": {
     "consecutive_zero_runs": 0,
@@ -124,7 +123,7 @@
     "last_status": "ok",
     "last_job_count": 20,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "We Work Remotely": {
     "consecutive_zero_runs": 0,
@@ -132,7 +131,7 @@
     "last_status": "ok",
     "last_job_count": 1125,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   },
   "Working Nomads": {
     "consecutive_zero_runs": 0,
@@ -140,6 +139,6 @@
     "last_status": "ok",
     "last_job_count": 36,
     "last_alerted_at": null,
-    "updated_at": "2026-12-26T07:24:58Z"
+    "updated_at": "2026-12-26T07:39:09Z"
   }
 }
