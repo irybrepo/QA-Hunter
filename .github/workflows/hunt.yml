@@ -1,8 +1,6 @@
 name: QA Hunter Job Alert
 
 on:
-  schedule:
-    - cron: '17 */2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,10 +23,21 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          playwright install chromium --with-deps
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Get Playwright version
+        id: pw
+        run: echo "version=$(python -c 'from importlib.metadata import version; print(version("playwright"))')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.pw.outputs.version }}
+
+      - name: Install Playwright Chromium
+        run: playwright install chromium --with-deps
 
       - name: Run QA Hunter
         env:
