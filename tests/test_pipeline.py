@@ -1,8 +1,8 @@
+from datetime import datetime, timedelta, timezone
 import pytest
 
 import main
 from storage import health, history
-
 
 SOURCE_ALIASES = [
     "get_djinni_jobs",
@@ -26,14 +26,19 @@ SOURCE_ALIASES = [
 ]
 
 
-def _make_job(source, job_id, title="Senior Manual QA Engineer"):
+def _iso_days_ago(days):
+    return (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%d")
+
+
+def _make_job(source, job_id, title="Senior Manual QA Engineer", days_ago=1):
+    slug = source.lower().replace(" ", "-")
     return {
         "source": source,
         "title": title,
         "company_name": "TestCorp",
         "location": "Remote",
-        "url": f"https://example.com{source.lower()}/{job_id}",
-        "days_old": 1,
+        "url": f"https://example.com/{slug}/{job_id}",
+        "date": _iso_days_ago(days_ago),
         "is_priority": True,
     }
 
@@ -57,7 +62,7 @@ def isolated_storage(monkeypatch, tmp_path):
     health_file = tmp_path / "source_health.json"
 
     initial_sent = '{"https://example.com": "2026-12-20T00:00:00Z"}'
-    initial_health = '{"Djinni": {"zero_streak": 0, "last_alerted": null}}'
+    initial_health = '{"Djinni": {"consecutive_zero_runs": 0, "last_alerted_at": null}}'
 
     sent_file.write_text(initial_sent, encoding="utf-8")
     health_file.write_text(initial_health, encoding="utf-8")
@@ -73,19 +78,25 @@ def isolated_storage(monkeypatch, tmp_path):
     }
 
 
-def test_pipeline_dry_run_smoke_all_18_sources(monkeypatch, isolated_storage, capsys):
-    assert len(SOURCE_ALIASES) == 18
+def test_source_list_matches_main():
+    actual = {n for n in vars(main) if n.startswith("get_") and n.endswith("_jobs")}
+    assert set(SOURCE_ALIASES) == actual
 
+
+def test_pipeline_dry_run_smoke_all_18_sources(monkeypatch, isolated_storage, capsys):
     responses = {
         "get_djinni_jobs": [
-            _make_job("Djinni", "101", "Middle Manual QA"),
-            _make_job("Djinni", "101", "Middle Manual QA"),
+            _make_job("Djinni", "101", "Middle Manual QA", days_ago=1),
+            _make_job("Djinni", "101", "Middle Manual QA", days_ago=1),
         ],
         "get_happymonday_jobs": [
-            _make_job("Happy Monday", "202", "Mobile QA Engineer"),
+            _make_job("Happy Monday", "202", "Mobile QA Engineer", days_ago=2),
         ],
         "get_remoteok_jobs": [
-            _make_job("RemoteOK", "303", "Frontend Developer"),
+            _make_job("RemoteOK", "303", "Frontend Developer", days_ago=1),
+        ],
+        "get_dou_jobs": [
+            _make_job("DOU", "404", "Manual QA Engineer", days_ago=20),
         ],
     }
     _mock_all_sources(monkeypatch, responses=responses)
@@ -98,7 +109,8 @@ def test_pipeline_dry_run_smoke_all_18_sources(monkeypatch, isolated_storage, ca
     main.main()
 
     out = capsys.readouterr().out
-    assert "Total unique jobs fetched: 3" in out
+    assert out.count("[OK] ") == 18
+    assert "Total unique jobs fetched: 4" in out
     assert "Relevant Manual QA jobs (<= 14 days, UA-friendly): 2" in out
     assert "[DRY-RUN] Skipping Telegram notification and history/health save." in out
     assert "[Happy Monday] Mobile QA Engineer @ TestCorp" in out
@@ -111,7 +123,7 @@ def test_pipeline_dry_run_smoke_all_18_sources(monkeypatch, isolated_storage, ca
 def test_pipeline_dry_run_continues_when_one_source_fails(monkeypatch, isolated_storage, capsys):
     responses = {
         "get_dou_jobs": [
-            _make_job("DOU", "501", "Manual QA Engineer"),
+            _make_job("DOU", "501", "Manual QA Engineer", days_ago=1),
         ],
     }
     _mock_all_sources(
@@ -129,8 +141,10 @@ def test_pipeline_dry_run_continues_when_one_source_fails(monkeypatch, isolated_
 
     out = capsys.readouterr().out
     assert "[ERROR] Robota.ua: Simulated source timeout" in out
-    assert "[OK] DOU: 1 jobs" in out
+    assert out.count("[OK] ") == 17
     assert "Relevant Manual QA jobs (<= 14 days, UA-friendly): 1" in out
+    assert "[DRY-RUN] Health alerts that would be sent:" in out
+    assert "Robota.ua" in out
     assert "[DRY-RUN] Skipping Telegram notification and history/health save." in out
 
     assert telegram_calls == []
