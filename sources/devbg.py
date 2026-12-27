@@ -1,6 +1,7 @@
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import List, Optional
+from zoneinfo import ZoneInfo
 import cloudscraper
 from bs4 import BeautifulSoup
 from config import HEADERS
@@ -40,15 +41,15 @@ def parse_bg_date(raw_date: str, today: Optional[date] = None) -> str:
     if not month:
         return ""
 
-    ref_today = today or datetime.now().date()
-    year = ref_today.year
-    if (month, day) > (ref_today.month, ref_today.day):
-        year -= 1
-
+    ref_today = today or datetime.now(ZoneInfo("Europe/Sofia")).date()
     try:
-        return date(year, month, day).isoformat()
+        parsed = date(ref_today.year, month, day)
+        if parsed > ref_today + timedelta(days=1):
+            parsed = parsed.replace(year=parsed.year - 1)
     except ValueError:
         return ""
+
+    return parsed.isoformat()
 
 
 def parse_devbg_html(html: str, today: Optional[date] = None) -> List[dict]:
@@ -83,7 +84,12 @@ def parse_devbg_html(html: str, today: Optional[date] = None) -> List[dict]:
             for badge in card.select("div.tags-wrap span.badge")
             if badge.get_text(" ", strip=True)
         ]
-        location = ", ".join(badges) if badges else "Bulgaria"
+        if badges:
+            location = ", ".join(badges)
+            if "bulgaria" not in location.lower():
+                location = f"{location}, Bulgaria"
+        else:
+            location = "Bulgaria"
 
         jobs.append(
             {
