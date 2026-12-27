@@ -1,9 +1,11 @@
 name: QA Hunter Job Alert
 
 on:
-  schedule:
-    - cron: '17 */2 * * *'
+  # Primary trigger: cron-job.org every 2 hours via workflow_dispatch
   workflow_dispatch:
+  # Fallback trigger: in case cron-job.org or token stops working
+  schedule:
+    - cron: '23 */12 * * *'
 
 permissions:
   contents: write
@@ -33,13 +35,19 @@ jobs:
         run: echo "version=$(python -c 'from importlib.metadata import version; print(version("playwright"))')" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
+        id: playwright-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ steps.pw.outputs.version }}
 
       - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: playwright install chromium --with-deps
+
+      - name: Install Playwright OS dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: playwright install-deps chromium
 
       - name: Run QA Hunter
         env:
