@@ -2,64 +2,58 @@
 
 <img align="left" width="160" height="160" alt="QA-Hunter Logo" src="https://github.com/user-attachments/assets/118afbd2-5576-4276-afaf-71101c80a341" />
 
-**Automated QA job aggregator**  
+**Automated QA job aggregator**<br>
 Telegram alert service for remote QA positions across 18 platforms, powered by GitHub Actions.
 
-**Telegram:** [@qahunterapi](https://t.me/qahunterapi) <br>
-**Documentation:** [Wiki ›](https://github.com/irybrepo/QA-Hunter/wiki/) <br>
-**Status:** Active development. Check [Issues ›](../../issues) , [Roadmap ›](https://github.com/users/irybrepo/projects/1) for known bugs.<br>
-
+**Telegram:** [@qahunterapi](https://t.me/qahunterapi)<br>
+**Documentation:** [Wiki ›](https://github.com/irybrepo/QA-Hunter/wiki/)<br>
+**Status:** Active development. See [Issues ›](../../issues) and [Roadmap ›](https://github.com/users/irybrepo/projects/1)
 
 <br clear="left"/>
 
-## Architecture
+### Architecture
 
 | Stage | Module | Action |
 | :--- | :--- | :--- |
-| **Collect** | sources/ | Parse 18 platforms including Djinni and DOU |
-| **Filter** | filters/ | Remove duplicates and keep Manual or Mobile QA roles (≤14 days) |
-| **Deliver** | notifiers/, storage/ | Send new offers via Telegram API and log sent IDs |
-| **Automate** | .github/workflows/hunt.yml | Run automatically every 2 hours |
+| **Collect** | `sources/` | Parse 18 platforms including Djinni and DOU |
+| **Filter** | `filters/` | Keep fresh (≤14 days) QA roles, Manual and Mobile first |
+| **Deliver** | `notifiers/`, `storage/` | Send new offers to Telegram and remember sent ones |
+| **Automate** | `.github/workflows/hunt.yml` | Run every 2 hours |
 
-## Quick Start
+### Quick Start
 
 ```bash
-git clone https://github.com/irybrepo/qa-hunter
+git clone https://github.com/irybrepo/QA-Hunter.git
 cd QA-Hunter
 pip install -r requirements.txt
+playwright install chromium
 
 export TG_BOT_TOKEN="your_bot_token"
-export TG_CHAT_ID="@qahunterapi"
+export TG_CHAT_ID="your_chat_id"
 python main.py
 ```
 
-## GitHub Actions
+Use `python main.py --dry-run` to test without sending messages.
 
-1. Add your `TG_BOT_TOKEN` and `TG_CHAT_ID` in **Settings > Secrets and variables > Actions**.
-2. Enable **Read and write permissions** in **Settings > Actions > General**.
+### Automation
 
-## Changelog
+1. Add `TG_BOT_TOKEN`, `TG_CHAT_ID` and optional `ADMIN_CHAT_ID` (health alerts) to the repository Actions secrets.
+2. Allow **Read and write permissions** for workflows.
+3. Trigger `hunt.yml` every 2 hours via [cron-job.org](https://cron-job.org). GitHub's own schedule is a 12-hour fallback.
 
-### v1.3.0 (Dec 2026)
-* **Autotest Module:** Added offline pytest regression tests for job filters with RemoteOK parser checks. See [Autotest Module ›](https://github.com/irybrepo/QA-Hunter/wiki/Autotest-Module).
-* **CI Checks:** Run tests in GitHub Actions on every pull request to "main" and after merge.
-* **Task Report:** See [Issue #39 ›](https://github.com/irybrepo/QA-Hunter/issues/39) for scope with test results.
+### Changelog
 
-### v1.2.0
-* **Health Alerts:** Send instant Telegram notifications when any parser encounters runtime errors.
+* **v1.3.1**: wider regression tests, DOU date fix, external scheduler.
+* **v1.3.0**: autotests and CI checks.
+* **v1.2.0**: health alerts.
+* **v1.1.0**: deduplication of sent jobs.
+* **v1.0.0**: initial release.
 
-### v1.1.0
-* **Concurrent Scraping:** Execute all 18 source parsers in parallel to cut run time.
-* **Deduplication:** Track sent job IDs in local JSON storage to prevent repeat alerts.
+### Support
 
-### v1.0.0
-* **Initial Release:** Build core scraping pipeline with role filters and Telegram alert delivery.
-
-## Support
-
-Check [Issues ›](../../issues) for existing bug reports.<br/>
+Check [Issues ›](../../issues) for existing bug reports.<br>
 Create a new issue with a detailed description of any problem.
 
-## License
+### License
 
 Distributed under MIT License. See [LICENSE ›](LICENSE) for details.
