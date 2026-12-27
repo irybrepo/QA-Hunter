@@ -58,7 +58,7 @@ def main():
         ("Telegram", get_telegram_jobs),
         ("Just Join IT", get_justjoinit_jobs),
         ("No Fluff Jobs", get_nofluffjobs_jobs),
-        ("Dev.bg", get_devbg_jobs),
+        ("DEV.BG", get_devbg_jobs),
         ("AshbyHQ", get_ashby_jobs),
         ("Greenhouse", get_greenhouse_jobs),
         ("Remotive", get_remotive_jobs),
