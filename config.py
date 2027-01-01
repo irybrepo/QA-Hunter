@@ -53,7 +53,7 @@ BLOCKED_LOCATIONS = [
     "poland only", "only in poland", "residents of poland"
 ]
 
-# Keywords used to boost Mobile and Mobile/Manual QA roles to the top
+# Keywords used to boost Mobile and Manual QA roles to the top
 PRIORITY_KEYWORDS = [
     "mobile", "ios", "android", "manual"
 ]
