@@ -1,3 +1,5 @@
+import os
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -6,6 +8,21 @@ HEADERS = {
 }
 
 MAX_DAYS_OLD = 14
+DEFAULT_TIMEOUT = (5, 12)  # (connect_timeout, read_timeout) in seconds
+
+
+def _parse_max_workers(default=6):
+    raw = os.getenv("SCRAPER_MAX_WORKERS", "").strip()
+    if not raw:
+        return default
+    try:
+        val = int(raw)
+        return val if val >= 1 else default
+    except ValueError:
+        return default
+
+
+MAX_WORKERS = _parse_max_workers(6)
 
 QA_KEYWORDS = [
     "qa", "quality assurance", "manual qa", "qa engineer",
