@@ -50,7 +50,7 @@ def test_happymonday_pagination_and_deduplication():
 
     assert len(jobs) == 3
     assert [j["url"] for j in jobs] == [
-        "https://happymonday.ua",
+        "https://happymonday.ua/jobs/101",
         "https://happymonday.ua",
         "https://happymonday.ua",
     ]
