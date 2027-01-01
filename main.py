@@ -1,9 +1,13 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import html
 import os
 import sys
+import time
 import warnings
+
 warnings.filterwarnings("ignore", message="urllib3 v2 only supports OpenSSL")
 
+from config import MAX_WORKERS
 from sources.djinni import get_jobs as get_djinni_jobs
 from sources.dou import get_jobs as get_dou_jobs
 from sources.lobbyx import get_jobs as get_lobbyx_jobs
@@ -36,18 +40,22 @@ from notifiers.telegram import notify_new_jobs, notify_health_alerts
 
 
 def fetch_safely(source_name, fetch_func):
+    start_time = time.perf_counter()
     try:
         jobs = fetch_func()
-        print(f"[OK] {source_name}: {len(jobs)} jobs")
+        elapsed = time.perf_counter() - start_time
+        print(f"[OK] {source_name}: {len(jobs)} jobs ({elapsed:.2f}s)")
         return jobs, {"source": source_name, "count": len(jobs), "error": None}
     except Exception as e:
-        print(f"[ERROR] {source_name}: {e}")
+        elapsed = time.perf_counter() - start_time
+        print(f"[ERROR] {source_name}: {e} ({elapsed:.2f}s)")
         safe_err = html.escape(str(e)[:200])
         return [], {"source": source_name, "count": 0, "error": safe_err}
 
 
 def main():
     dry_run = "--dry-run" in sys.argv
+    pipeline_start = time.perf_counter()
 
     sources = [
         ("Djinni", get_djinni_jobs),
@@ -70,19 +78,31 @@ def main():
         ("Working Nomads", get_workingnomads_jobs),
     ]
 
+    results_by_index = {}
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        future_to_idx = {
+            executor.submit(fetch_safely, name, func): idx
+            for idx, (name, func) in enumerate(sources)
+        }
+        for future in as_completed(future_to_idx):
+            idx = future_to_idx[future]
+            results_by_index[idx] = future.result()
+
     all_jobs = []
     run_results = []
-    for name, func in sources:
-        jobs, status = fetch_safely(name, func)
-        all_jobs += jobs
+    for idx in range(len(sources)):
+        jobs, status = results_by_index[idx]
+        all_jobs.extend(jobs)
         run_results.append(status)
 
     unique_jobs = remove_duplicates(all_jobs)
     qa_jobs = filter_qa_jobs(unique_jobs)
 
+    total_elapsed = time.perf_counter() - pipeline_start
     print("-" * 60)
     print(f"Total unique jobs fetched: {len(unique_jobs)}")
     print(f"Relevant Manual QA jobs (<= 14 days, UA-friendly): {len(qa_jobs)}")
+    print(f"Total scraping time: {total_elapsed:.2f}s")
 
     health_data = load_source_health()
     updated_health, health_alerts, alerted_sources = evaluate_sources_health(
@@ -97,7 +117,10 @@ def main():
                 print(f"  -> {alert}")
         for job in qa_jobs:
             if job.get("source") == "Happy Monday":
-                print(f"  -> [Happy Monday] {job.get('title')} @ {job.get('company_name')} ({job.get('location')}) | {job.get('url')}")
+                print(
+                    f"  -> [Happy Monday] {job.get('title')} @ {job.get('company_name')} "
+                    f"({job.get('location')}) | {job.get('url')}"
+                )
         return
 
     bot_token = os.getenv("TG_BOT_TOKEN", "").strip()

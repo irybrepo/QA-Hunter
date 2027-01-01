@@ -43,3 +43,27 @@ PRIORITY_KEYWORDS = [
 
 # Sources natively targeting the Ukrainian market
 UA_NATIVE_SOURCES = {"Djinni", "DOU", "Lobby X", "Robota.ua", "Happy Monday", "Telegram"}
+
+import os
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+DEFAULT_TIMEOUT = (5, 12)  # (connect_timeout, read_timeout) in seconds
+MAX_WORKERS = int(os.getenv("SCRAPER_MAX_WORKERS", "6"))
+
+
+def create_http_session(retries=2, backoff_factor=0.5):
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    retry_strategy = Retry(
+        total=retries,
+        backoff_factor=backoff_factor,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET", "POST"],
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(max_retries=retry_strategy, pool_connections=10, pool_maxsize=10)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    return session
