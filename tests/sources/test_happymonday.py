@@ -52,7 +52,7 @@ def test_happymonday_pagination_and_deduplication():
     assert [j["url"] for j in jobs] == [
         "https://happymonday.ua/jobs/101",
         "https://happymonday.ua/jobs/201",
-        "https://happymonday.ua",
+        "https://happymonday.ua/jobs/301",
     ]
     assert jobs[0]["location"] == "Remote (Kyiv)"
     assert jobs[2]["location"] == "Ukraine / Remote"
