@@ -4,12 +4,12 @@ import pytest
 from sources import happymonday
 
 
-def _make_item(vac_id, title="Manual QA Engineer", is_remote=True, city="Kyiv"):
+def _make_item(vac_id, title="Manual QA Engineer", is_remote=True, city="Kyiv", category="qa"):
     return {
         "title": title,
-        "url": f"https://happymonday.ua{vac_id}?utm_source=feed",
+        "url": f"https://happymonday.ua/jobs/{vac_id}?utm_source=feed",
         "job_format": ["remote"] if is_remote else ["office"],
-        "categories": [{"name": "QA", "slug": "qa"}],
+        "categories": [{"name": category.upper(), "slug": category}],
         "company": {"name": "TestCorp"},
         "cities": [{"name": city}] if city else [],
         "published_at": "2027-01-01T10:00:00+02:00",
@@ -22,7 +22,7 @@ def test_happymonday_pagination_and_deduplication():
         1: {
             "data": [
                 _make_item(101, "Manual QA Engineer"),
-                _make_item(102, "Backend Developer"),  # non-QA filtered out
+                _make_item(102, "Backend Developer", category="backend"),  # non-QA filtered out
                 _make_item(103, "Mobile QA", is_remote=False),  # office filtered out
             ],
             "meta": {"total": 250},  # 3 pages with per_page=100
