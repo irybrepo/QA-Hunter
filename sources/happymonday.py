@@ -9,38 +9,15 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from config import DEFAULT_TIMEOUT, HEADERS, create_http_session
-
-try:
-    from curl_cffi import requests as cffi_requests
-except ImportError:
-    cffi_requests = None
+from config import HEADERS
+from sources.http_client import fetch_json_with_retry
 
 FEED_URL = "https://happymonday.ua" + "/jobs-feed.json"
 QA_KEYWORDS = ("qa", "quality assurance", "tester", "testing", "тестувальн", "тестиров", "sdet")
 
 
-def _fetch_json(url, params, headers, session=None):
-    if cffi_requests is not None:
-        resp = cffi_requests.get(
-            url,
-            params=params,
-            headers=headers,
-            impersonate="chrome",
-            timeout=12,
-        )
-    else:
-        client = session or create_http_session()
-        resp = client.get(url, params=params, headers=headers, timeout=DEFAULT_TIMEOUT)
-
-    resp.raise_for_status()
-    if not resp.text or not resp.text.strip():
-        raise ValueError(f"Empty response body (status {resp.status_code}) from {resp.url}")
-    try:
-        return resp.json()
-    except Exception as exc:
-        preview = resp.text[:200].replace("\n", " ")
-        raise ValueError(f"Non-JSON response (status {resp.status_code}): {preview}") from exc
+def _fetch_json(url, params, headers):
+    return fetch_json_with_retry(url, params=params, headers=headers)
 
 
 def _is_qa_role(item):
@@ -113,13 +90,11 @@ def get_jobs():
 
     per_page = 100
     max_pages = 15
-    session = create_http_session()
 
     first_payload = _fetch_json(
         FEED_URL,
         {"page": 1, "per_page": per_page},
         request_headers,
-        session=session,
     )
     seen_urls = set()
     all_jobs = _parse_items(first_payload.get("data") or [], seen_urls)
@@ -134,7 +109,6 @@ def get_jobs():
                 FEED_URL,
                 {"page": page_num, "per_page": per_page},
                 request_headers,
-                session=session,
             )
             return payload.get("data") or []
 

@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 import html
 import os
 import sys
@@ -39,7 +39,8 @@ from storage.health import (
 from notifiers.telegram import notify_new_jobs, notify_health_alerts
 
 
-def fetch_safely(source_name, fetch_func):
+def fetch_safely(source_entry):
+    source_name, fetch_func = source_entry
     start_time = time.perf_counter()
     try:
         jobs = fetch_func()
@@ -78,22 +79,12 @@ def main():
         ("Working Nomads", get_workingnomads_jobs),
     ]
 
-    results_by_index = {}
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        future_to_idx = {
-            executor.submit(fetch_safely, name, func): idx
-            for idx, (name, func) in enumerate(sources)
-        }
-        for future in as_completed(future_to_idx):
-            idx = future_to_idx[future]
-            results_by_index[idx] = future.result()
-
     all_jobs = []
     run_results = []
-    for idx in range(len(sources)):
-        jobs, status = results_by_index[idx]
-        all_jobs.extend(jobs)
-        run_results.append(status)
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        for jobs, status in executor.map(fetch_safely, sources):
+            all_jobs.extend(jobs)
+            run_results.append(status)
 
     unique_jobs = remove_duplicates(all_jobs)
     qa_jobs = filter_qa_jobs(unique_jobs)

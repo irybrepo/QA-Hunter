@@ -153,7 +153,7 @@ def get_jobs():
                 pass
 
         def block_heavy_assets(route):
-            if route.request.resource_type in {"image", "media", "font", "stylesheet"}:
+            if route.request.resource_type in {"image", "media", "font"}:
                 route.abort()
             else:
                 route.continue_()
@@ -163,10 +163,10 @@ def get_jobs():
 
         page.goto(search_url, wait_until="domcontentloaded", timeout=15000)
 
-        for _ in range(12):
-            page.wait_for_timeout(1000)
-            if normalized_jobs or page.locator("a[href*='/vacancy']").count() > 0:
+        for _ in range(20):
+            if normalized_jobs:
                 break
+            page.wait_for_timeout(500)
 
         if not normalized_jobs:
             cards = page.locator("alliance-vacancy-card-desktop, [class*='vacancy-card']").all()
